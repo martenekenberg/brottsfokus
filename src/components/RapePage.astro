@@ -1,0 +1,338 @@
+---
+// The page on rape: people convicted and suspected, by background, gathered from chapters 1.1, 1.2 and 2.2 so that the
+// topic has a page of its own. No new sources: see src/lib/rape.ts, which also checks every claim.
+import '../styles/topic.css';
+import Base from '../layouts/Base.astro';
+import ChapterNav from './ChapterNav.astro';
+import ExplainSection from './ExplainSection.astro';
+import Footer from './Footer.astro';
+import Legend, { type LegendItem } from './Legend.astro';
+import PageHead from './PageHead.astro';
+import BarChart from './charts/BarChart.astro';
+import DotChart from './charts/DotChart.astro';
+import LineChart from './charts/LineChart.astro';
+import { GROUPS } from '../lib/chapters/kap1';
+import { chapterHref } from '../lib/chapters';
+import { round } from '../lib/calc';
+import { formatNumber, formatPct } from '../lib/format';
+import { explainPath, methodPath, rapePath } from '../lib/parts';
+import { pageDate } from '../lib/pageDates';
+import { buildRape } from '../lib/rape';
+import { site, absoluteUrl } from '../lib/site';
+import { SOURCES } from '../lib/sources';
+import { IN_LANGUAGE, localePath, tr, type BaseLang as Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const L = (sv: string, en: string) => tr(lang, sv, en);
+const n1 = (v: number) => formatNumber(round(v, 1), 1, lang);
+const n2 = (v: number) => formatNumber(v, 2, lang);
+const pct = (v: number) => formatPct(v, 1, lang);
+const path = rapePath[lang];
+const pageUrl = absoluteUrl(path);
+
+const r = buildRape(lang);
+const { k4, earlier, u2, first, last, rate, regions } = r;
+const title = L('Våldtäkt i Sverige: dömda och misstänkta efter bakgrund', 'Rape in Sweden: convicted and suspected by background');
+const metaTitle = L('Våldtäkt i Sverige: statistik efter bakgrund', 'Rape statistics in Sweden by background');
+const description = L(
+  `Hur stor andel av de dömda för våldtäkt är utrikesfödda, och hur vanligt är det att misstänkas efter bakgrund och födelseområde? Siffror från Brå, SCB och Lunds universitet, med jämförelser och källor.`,
+  `What share of people convicted of rape in Sweden were born abroad, and how common is it to be suspected by background and birth region? Figures from Brå, Statistics Sweden and Lund University, with comparisons and sources.`,
+);
+
+const link = (href: string, text: string) => `<a href="${href}">${text}</a>`;
+const src = {
+  k2021: link(SOURCES.khoshnood2021.url, L('Khoshnood m.fl. 2021', 'Khoshnood et al. 2021')),
+  k2026: link(SOURCES.khoshnood2026.url, L('Khoshnood m.fl. 2026', 'Khoshnood et al. 2026')),
+  bra2021: link(SOURCES.bra2021.url, L('Brå rapport 2021:9', 'Brå report 2021:9')),
+  scb: L('SCB, befolkningen den 31 december', 'Statistics Sweden (SCB), population on 31 December'),
+};
+const citations = [SOURCES.khoshnood2026, SOURCES.khoshnood2021, SOURCES.bra2021].map((s) => s.url);
+
+const abroad = L('Utrikesfödda', 'Born abroad');
+const parents2 = L('Barn till två invandrare', 'Children of two immigrants');
+const control = L('en kontrollgrupp med samma kön och födelseår', 'a control group of the same sex and birth year');
+const population = L('hela befolkningen, snitt för samma period', 'the whole population, average for the same period');
+const sv2 = L('två inrikesfödda föräldrar', 'two Swedish-born parents');
+const overview = [
+  {
+    heading: L('Andel av de dömda', 'Share of those convicted'),
+    rows: [
+      { group: `${abroad}, ${k4.period}`, compared: control, value: pct(k4.utrConvicted), other: pct(k4.utrControls) },
+      { group: `${parents2}, ${k4.period}`, compared: control, value: pct(u2.convicted), other: pct(u2.controls) },
+      { group: `${abroad}, ${earlier.period}`, compared: population, value: pct(earlier.utr), other: pct(k4.popForeignBorn) },
+      { group: `${parents2}, ${earlier.period}`, compared: population, value: pct(earlier.u2), other: pct(k4.popTwoForeignParents) },
+    ],
+    href: chapterHref('kap4', lang),
+  },
+  {
+    heading: L(`Misstänkta per 1 000 invånare, ${last}`, `Suspects per 1,000 residents, ${last}`),
+    rows: [
+      { group: abroad, compared: sv2, value: n2(rate('utr', last)), other: n2(rate('sv2', last)) },
+      { group: parents2, compared: sv2, value: n2(rate('u2', last)), other: n2(rate('sv2', last)) },
+    ],
+    href: chapterHref('kap1', lang),
+  },
+];
+
+const bars = (comparison: string): LegendItem[] => [
+  { label: L('Dömda för våldtäkt', 'Convicted of rape'), color: '#1D4E89', mark: 'bar' },
+  { label: comparison, color: '#8A8A8A', mark: 'outline' },
+];
+const lines: LegendItem[] = (['utr', 'u2', 'sv1', 'sv2', 'tot'] as const).map((g) => ({ label: GROUPS[g].label[lang], color: GROUPS[g].color, mark: GROUPS[g].dashed ? 'dash' : 'line' }));
+const dots: LegendItem[] = [
+  { label: L('Före', 'Before'), color: '#1D4E89', mark: 'dot' },
+  { label: L('Efter hänsyn till ålder, kön, inkomst och utbildning', 'After taking age, sex, income and education into account'), color: '#C2410C', mark: 'dot' },
+  { label: L('Inrikesfödda med två inrikesfödda föräldrar = 1', 'Born in Sweden with two Swedish-born parents = 1'), color: '#121212', mark: 'dash' },
+];
+
+const toc = [
+  { href: '#oversikt', label: L('Översikt', 'Overview') },
+  { href: '#domda', label: L('Dömda', 'Convicted') },
+  { href: '#befolkningen', label: L('Jämfört med befolkningen', 'Compared with the population') },
+  { href: '#misstankta', label: L('Misstänkta år för år', 'Suspects year by year') },
+  { href: '#fodelseomrade', label: L('Födelseområde', 'Birth region') },
+  { href: '#granser', label: L('Det siffrorna inte visar', 'What the figures do not show') },
+].map((t) => ({ ...t, num: '' }));
+
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.name, item: absoluteUrl(localePath(lang, '/')) },
+      { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+    ],
+  },
+  {
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: title,
+    description,
+    url: pageUrl,
+    inLanguage: IN_LANGUAGE[lang],
+    mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+    isPartOf: { '@id': `${site.url}#website` },
+    author: { '@id': `${site.url}#publisher` },
+    publisher: { '@id': `${site.url}#publisher` },
+    dateModified: pageDate(path),
+    isBasedOn: citations,
+  },
+];
+---
+
+<Base title={`${metaTitle} · ${site.name}`} description={description} lang={lang} path={path} citations={citations} jsonLdNodes={jsonLd}>
+  <div class="wrap">
+    <ChapterNav lang={lang} />
+    <PageHead
+      kicker={site.name}
+      title={title}
+      intro={L(
+        `Av dem som dömdes för våldtäkt mot en kvinna ${k4.period} var ${n1(k4.utrConvicted)} procent utrikesfödda, mot ${n1(k4.utrControls)} procent i en kontrollgrupp med samma kön och födelseår. Här finns sidans siffror om dömda och misstänkta samlade, med jämförelser och förbehåll.`,
+        `Of those convicted of rape against a woman in ${k4.period}, ${n1(k4.utrConvicted)}% were born abroad, against ${n1(k4.utrControls)}% in a control group of the same sex and birth year. This page gathers the site’s figures on people convicted and suspected, with comparisons and caveats.`,
+      )}
+      toc={toc}
+      path={path}
+      lang={lang}
+    />
+    <main class="topic">
+      <section id="oversikt" class="overview" aria-labelledby="oversikt-h">
+        <h2 id="oversikt-h">{L('Översikt', 'Overview')}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{L('Grupp', 'Group')}</th>
+              <th scope="col" class="num">{L('Gruppen', 'The group')}</th>
+              <th scope="col" class="num">{L('Jämförelse', 'Comparison')}</th>
+            </tr>
+          </thead>
+          {
+            overview.map((c) => (
+              <tbody>
+                <tr><th scope="rowgroup" colspan="3" class="country">{c.heading}</th></tr>
+                {c.rows.map((x) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={c.href}>{x.group}</a>
+                      <span class="detail">{L('Jämfört med: ', 'Compared with: ')}{x.compared}.</span>
+                    </th>
+                    <td class="num">{x.value}</td>
+                    <td class="num other">{x.other}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+        <div class="note">
+          <strong>{L('Läs så här. ', 'How to read this. ')}</strong>
+          {L(
+            'Misstänkt är inte dömd. Andelarna av de dömda och talen per 1 000 invånare är olika mått och kan inte jämföras med varandra. Barn till två invandrare är födda i Sverige.',
+            'Suspected is not convicted. The shares of those convicted and the rates per 1,000 residents are different measures and cannot be compared with each other. Children of two immigrants were born in Sweden.',
+          )}
+        </div>
+        <p class="source">
+          {L('Källor: ', 'Sources: ')}<Fragment set:html={[
+            `${src.k2026}${L(', tabell 1', ', table 1')}`,
+            `${src.k2021}${L(', tabell 1', ', table 1')}`,
+            src.scb,
+            `${src.bra2021}${L(', tabellbilaga 2', ', table appendix 2')}`,
+          ].join('; ')} />.
+        </p>
+      </section>
+
+      <ExplainSection
+        id="domda"
+        lang={lang}
+        kicker={L(`Dömda ${k4.period}`, `Convicted ${k4.period}`)}
+        chapters={['kap4']}
+        title={L(
+          `Utrikesfödda var ${n1(k4.utrConvicted)} procent av de dömda för våldtäkt och ${n1(k4.utrControls)} procent av kontrollgruppen`,
+          `People born abroad were ${n1(k4.utrConvicted)}% of those convicted of rape and ${n1(k4.utrControls)}% of the control group`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `En registerstudie från Lunds universitet av alla som dömts för våldtäkt eller försök till våldtäkt mot en kvinna 18 år eller äldre. Inrikesfödda med två inrikesfödda föräldrar var ${n1(k4.sv2Convicted)} procent av de dömda och ${n1(k4.sv2Controls)} procent av kontrollgruppen. Barn till två invandrare var ${n1(u2.convicted)} procent av de dömda och ${n1(u2.controls)} procent av kontrollgruppen.`,
+            `A register study from Lund University of everyone convicted of rape or attempted rape against a woman aged 18 or older. People born in Sweden with two Swedish-born parents were ${n1(k4.sv2Convicted)}% of those convicted and ${n1(k4.sv2Controls)}% of the control group. Children of two immigrants were ${n1(u2.convicted)}% of those convicted and ${n1(u2.controls)}% of the control group.`,
+          )}
+        </p>
+        <Legend items={bars(L('Kontrollgrupp med samma kön och födelseår', 'Control group of the same sex and birth year'))} />
+        <BarChart spec={k4.main} />
+        <Fragment slot="note">
+          {L(
+            `Studien gäller dömda, inte alla som begår våldtäkt. De dömda är nästan bara män (${n1(k4.menPct)} procent), 15–60 år. Med hänsyn till bland annat socioekonomi och tidigare brottslighet minskade sambandet, men det fanns kvar.`,
+            `The study covers people who were convicted, not everyone who commits rape. The convicted are almost all men (${n1(k4.menPct)}%), aged 15–60. Taking socioeconomic factors and earlier crime into account, among other things, weakened the link, but it remained.`,
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.k2026}${L(', Journal of Interpersonal Violence, tabell 1', ', Journal of Interpersonal Violence, table 1')}`} />.</Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="befolkningen"
+        lang={lang}
+        kicker={L(`Dömda ${earlier.period} · Jämfört med befolkningen`, `Convicted ${earlier.period} · Compared with the population`)}
+        chapters={['kap4']}
+        title={L(
+          `Utrikesfödda var ${n1(earlier.utr)} procent av de dömda ${earlier.period} och ${n1(k4.popForeignBorn)} procent av befolkningen`,
+          `People born abroad were ${n1(earlier.utr)}% of those convicted in ${earlier.period} and ${n1(k4.popForeignBorn)}% of the population`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `En tidigare studie från Lunds universitet. Barn till två invandrare var ${n1(earlier.u2)} procent av de dömda och ${n1(k4.popTwoForeignParents)} procent av befolkningen. Vilka regioner de utrikesfödda dömda kom från finns i kapitlet.`,
+            `An earlier study from Lund University. Children of two immigrants were ${n1(earlier.u2)}% of those convicted and ${n1(k4.popTwoForeignParents)}% of the population. The regions that the convicted people born abroad came from are in the chapter.`,
+          )}
+        </p>
+        <Legend items={bars(L('Befolkningen, snitt 2000, 2005, 2010 och 2015', 'Population, average of 2000, 2005, 2010 and 2015'))} />
+        <BarChart spec={k4.population2015} />
+        <Fragment slot="note">
+          {L(
+            'Befolkningens andel gäller alla åldrar och båda könen, medan de dömda är nästan bara män 15–60 år. Kontrollgruppen ovan är därför en närmare jämförelse. Studien anmäldes till Överklagandenämnden för etikprövning.',
+            'The population share covers all ages and both sexes, while the convicted are almost all men aged 15–60. The control group above is therefore a closer comparison. The study was reported to the Swedish appeals board for ethical review (Överklagandenämnden för etikprövning).',
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källor: ', 'Sources: ')}<Fragment set:html={`${src.k2021}${L(', Forensic Sciences Research, tabell 1; ', ', Forensic Sciences Research, table 1; ')}${src.scb}`} />.</Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="misstankta"
+        lang={lang}
+        kicker={L(`Misstänkta ${first}–${last}`, `Suspects ${first}–${last}`)}
+        chapters={['kap1']}
+        title={L(
+          `Utrikesfödda misstänktes för våldtäkt minst tre gånger så ofta som inrikesfödda med två inrikesfödda föräldrar, varje år ${first}–${last}`,
+          `People born abroad were suspected of rape at least three times as often as people born in Sweden with two Swedish-born parents, every year ${first}–${last}`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `År ${last} misstänktes ${n2(rate('utr', last))} per 1 000 utrikesfödda, ${n2(rate('u2', last))} per 1 000 barn till två invandrare och ${n2(rate('sv2', last))} per 1 000 med två inrikesfödda föräldrar. I alla grupper var det alltså färre än 1 av 1 000 per år. Talen var högre ${last} än ${first} i alla grupper.`,
+            `In ${last}, ${n2(rate('utr', last))} per 1,000 people born abroad were suspected, ${n2(rate('u2', last))} per 1,000 children of two immigrants and ${n2(rate('sv2', last))} per 1,000 with two Swedish-born parents. In every group, that is fewer than 1 in 1,000 a year. The rates were higher in ${last} than in ${first} in every group.`,
+          )}
+        </p>
+        <Legend items={lines} />
+        <LineChart spec={r.timeSpec} />
+        <Fragment slot="note">
+          {L(
+            'Misstänkta per 1 000 folkbokförda 15 år och äldre, för våldtäkt inklusive grov våldtäkt och försök. Misstänkt är inte dömd. Inte justerat för ålder eller kön.',
+            'Suspects per 1,000 registered residents aged 15 and over, for rape including aggravated and attempted rape. Suspected is not convicted. Not adjusted for age or sex.',
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.bra2021}${L(', tabellbilaga 2', ', table appendix 2')}`} />.</Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="fodelseomrade"
+        lang={lang}
+        kicker={L('Misstänkta 2015–2018 · Födelseområde', 'Suspects 2015–2018 · Birth region')}
+        chapters={['kap2']}
+        title={L(
+          `Med hänsyn till ålder, kön, inkomst och utbildning blev överrisken lägre för ${regions.lower} av ${regions.count} födelseområden, och ${regions.above} låg kvar över jämförelsegruppen`,
+          `Taking age, sex, income and education into account, the excess risk fell for ${regions.lower} of ${regions.count} birth regions, and ${regions.above} remained above the comparison group`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `Skillnaderna mellan födelseområden är stora. Hur många gånger så vanligt det var att misstänkas som bland inrikesfödda med två inrikesfödda föräldrar låg mellan ${n1(regions.before.min)} och ${n1(regions.before.max)} före och mellan ${n1(regions.after.min)} och ${n1(regions.after.max)} efter Brås justering. I jämförelsegruppen misstänktes ${n2(regions.refPer1000)} per 1 000 någon gång under de fyra åren.`,
+            `The differences between birth regions are large. How many times as common it was to be suspected as among people born in Sweden with two Swedish-born parents ranged from ${n1(regions.before.min)} to ${n1(regions.before.max)} before and from ${n1(regions.after.min)} to ${n1(regions.after.max)} after Brå’s adjustment. In the comparison group, ${n2(regions.refPer1000)} per 1,000 were suspected at some point during the four years.`,
+          )}
+        </p>
+        <Legend items={dots} />
+        <DotChart spec={r.regionSpec} />
+        <Fragment slot="note">
+          {L(
+            'Misstänkt är inte dömd. Orange punkt är Brås beräkning, inte en faktisk andel. Få personer misstänks för våldtäkt och flera grupper är små, så enstaka personer kan påverka talen.',
+            'Suspected is not convicted. The orange dot is Brå’s calculation, not an actual share. Few people are suspected of rape and several groups are small, so a few individuals can affect the figures.',
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.bra2021}${L(', tabellbilaga 1', ', table appendix 1')}`} />.</Fragment>
+      </ExplainSection>
+
+      <section id="granser" class="limits" aria-labelledby="granser-h">
+        <h2 id="granser-h">{L('Det siffrorna inte visar', 'What the figures do not show')}</h2>
+        <ul>
+          <li>
+            <strong>{L('Alla våldtäkter.', 'All rapes.')}</strong>
+            {L(
+              ' Brott som aldrig anmäls eller klaras upp är inte med, varken bland misstänkta eller dömda.',
+              ' Crimes that are never reported or solved are not included, neither among suspects nor among those convicted.',
+            )}
+          </li>
+          <li>
+            <strong>{L('Orsaker.', 'Causes.')}</strong>
+            {L(
+              ' En justering visar hur mycket av skillnaden som hänger ihop med till exempel ålder och inkomst. Den visar inte vad resten beror på.',
+              ' An adjustment shows how much of the difference goes together with, for example, age and income. It does not show what the rest is due to.',
+            )}
+          </li>
+          <li>
+            <strong>{L('Dagens läge.', 'The situation today.')}</strong>
+            {L(
+              ` Siffrorna om misstänkta slutar ${last} och de om dömda ${k4.period.slice(-4)}.`,
+              ` The figures on suspects end in ${last} and those on convictions in ${k4.period.slice(-4)}.`,
+            )}
+          </li>
+          <li>
+            <strong>{L('Enskilda personer.', 'Individuals.')}</strong>
+            {L(
+              ' Talen gäller grupper. De säger inget om en enskild person.',
+              ' The figures are about groups. They say nothing about any one person.',
+            )}
+          </li>
+        </ul>
+        <p>
+          <a href={explainPath[lang]}>{L('Vad förklarar skillnaderna?', 'What explains the differences?')}</a>
+        </p>
+        <p>
+          <a href={chapterHref('kap6', lang)}>{L('Utsatta för brott, även sexualbrott, efter bakgrund', 'Victims of crime, including sexual offences, by background')}</a>
+        </p>
+        <p>
+          <a href={`${methodPath[lang]}#begrepp-misstankt`}>{L('Skillnaden mellan misstänkt och dömd', 'The difference between suspected and convicted')}</a>
+        </p>
+      </section>
+    </main>
+    <Footer lang={lang} path={path} />
+  </div>
+</Base>

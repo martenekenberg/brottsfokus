@@ -1,6 +1,7 @@
 ---
 // "Vad förklarar skillnaderna?": what the sources say about age, sex, income, education and work, gathered from the
 // chapters. No new sources and no calculations of its own: see src/lib/explain.ts, which also checks every claim.
+import '../styles/topic.css';
 import Base from '../layouts/Base.astro';
 import ChapterNav from './ChapterNav.astro';
 import CountryLinks from './CountryLinks.astro';
@@ -143,7 +144,7 @@ const jsonLd = [
       path={path}
       lang={lang}
     />
-    <main>
+    <main class="topic">
       <section id="oversikt" class="overview" aria-labelledby="oversikt-h">
         <h2 id="oversikt-h">{L('Översikt: före och efter', 'Overview: before and after')}</h2>
         <p class="lead">
@@ -352,131 +353,3 @@ const jsonLd = [
     <Footer lang={lang} path={path} />
   </div>
 </Base>
-
-<style>
-  .overview,
-  .limits {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 48px 0;
-    border-top: 1px solid var(--ink);
-    scroll-margin-top: calc(var(--sticky-nav-h) + 8px);
-  }
-  h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 36px;
-    line-height: 1.14;
-    font-weight: 500;
-  }
-  .lead {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 20px;
-    line-height: 1.5;
-    color: var(--text-body);
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-  th {
-    text-align: left;
-    font-weight: 400;
-  }
-  thead th {
-    padding: 8px 0;
-    font-size: 13px;
-    font-weight: 600;
-    border-bottom: 1px solid var(--ink);
-  }
-  tbody tr + tr {
-    border-bottom: 1px solid var(--rule);
-  }
-  tbody th,
-  td {
-    padding: 12px 0;
-    vertical-align: top;
-  }
-  tbody th.country {
-    padding: 20px 0 4px;
-    font-weight: 600;
-  }
-  .detail {
-    display: block;
-    font-size: 13px;
-    color: var(--text-muted);
-  }
-  .num {
-    width: 110px;
-    padding-left: 12px;
-    text-align: right;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  td.num {
-    font-weight: 600;
-    color: var(--focus);
-  }
-  td.after {
-    color: var(--second);
-  }
-  .note {
-    background: var(--panel);
-    padding: 16px 20px;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .note strong,
-  .limits strong {
-    font-weight: 600;
-  }
-  .source {
-    margin: 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--rule);
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--text-muted);
-  }
-  .source :global(a) {
-    color: var(--text-muted);
-  }
-  .limits ul {
-    margin: 0;
-    padding-left: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 16px;
-    line-height: 1.55;
-  }
-  .limits p {
-    margin: 0;
-    font-size: 14px;
-  }
-  .limits a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  @media (max-width: 640px) {
-    .overview,
-    .limits {
-      padding: 32px 0;
-    }
-    h2 {
-      font-size: 26px;
-    }
-    .lead {
-      font-size: 18px;
-    }
-    .num {
-      width: 74px;
-      padding-left: 8px;
-    }
-  }
-</style>

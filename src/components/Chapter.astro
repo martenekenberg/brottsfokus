@@ -59,13 +59,13 @@ const related = relatedLinks(id, lang);
   <nav class="related" aria-label={tr(lang, `Läs också, kapitel ${c.num}`, `See also, chapter ${c.num}`, { da: `Læs også, kapitel ${c.num}`, fi: `Lue myös, luku ${c.num}`, nb: `Les også, kapittel ${c.num}` })}>
     <p class="related-title">{tr(lang, 'Läs också', 'See also', { da: 'Læs også (på engelsk)', fi: 'Lue myös (englanniksi)', nb: 'Les også (på engelsk)' })}</p>
     {
-      (related.chapters.length > 0 || related.explain) && (
+      (related.chapters.length > 0 || related.pages.length > 0) && (
         <ul>
-          {related.explain && (
+          {related.pages.map((p) => (
             <li>
-              <a href={related.explain.href}>{related.explain.label}</a>{` ${related.explain.note}`}
+              <a href={p.href}>{p.label}</a>{p.note}
             </li>
-          )}
+          ))}
           {related.chapters.map((r) => (
             <li>
               <a href={r.href}>{`${r.num} ${r.label}`}</a>{`: ${r.note}`}

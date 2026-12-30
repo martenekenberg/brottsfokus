@@ -1,0 +1,130 @@
+/* Overview table and "what the figures do not show" on the topic pages: ExplainPage.astro and RapePage.astro. */
+.topic .overview,
+.topic .limits {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 48px 0;
+  border-top: 1px solid var(--ink);
+  scroll-margin-top: calc(var(--sticky-nav-h) + 8px);
+}
+.topic :is(.overview, .limits) h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.14;
+  font-weight: 500;
+}
+.topic :is(.overview, .limits) .lead {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+.topic :is(.overview, .limits) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.topic :is(.overview, .limits) th {
+  text-align: left;
+  font-weight: 400;
+}
+.topic :is(.overview, .limits) thead th {
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ink);
+}
+.topic :is(.overview, .limits) tbody tr + tr {
+  border-bottom: 1px solid var(--rule);
+}
+.topic :is(.overview, .limits) tbody th,
+.topic :is(.overview, .limits) td {
+  padding: 12px 0;
+  vertical-align: top;
+}
+.topic :is(.overview, .limits) tbody th.country {
+  padding: 20px 0 4px;
+  font-weight: 600;
+}
+.topic :is(.overview, .limits) .detail {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.topic :is(.overview, .limits) .num {
+  width: 110px;
+  padding-left: 12px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.topic :is(.overview, .limits) td.num {
+  font-weight: 600;
+  color: var(--focus);
+}
+.topic :is(.overview, .limits) td.after {
+  color: var(--second);
+}
+.topic :is(.overview, .limits) .note {
+  background: var(--panel);
+  padding: 16px 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.topic :is(.overview, .limits) .note strong,
+.topic .limits strong {
+  font-weight: 600;
+}
+.topic :is(.overview, .limits) .source {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.topic :is(.overview, .limits) .source a {
+  color: var(--text-muted);
+}
+.topic .limits ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.topic .limits p {
+  margin: 0;
+  font-size: 14px;
+}
+.topic .limits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .topic .overview,
+  .topic .limits {
+    padding: 32px 0;
+  }
+  .topic :is(.overview, .limits) h2 {
+    font-size: 26px;
+  }
+  .topic :is(.overview, .limits) .lead {
+    font-size: 18px;
+  }
+  .topic :is(.overview, .limits) .num {
+    width: 74px;
+    padding-left: 8px;
+  }
+}
+.topic .overview td.other {
+  font-weight: 400;
+  color: var(--text-muted);
+}
