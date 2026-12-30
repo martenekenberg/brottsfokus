@@ -4,7 +4,7 @@
 // On a country page the links lead to the English pages, so the labels say so.
 import { chapter, chapterHref, nextLink } from './chapters';
 import { linkLang, pick, type Lang, type Text } from './i18n';
-import { explainPath, methodPath } from './parts';
+import { explainPath, methodPath, rapePath } from './parts';
 
 /** Terms on Metod, by the anchor they have there ("begrepp-<id>"). tests/related.test.ts checks they exist. */
 export const TERMS: Record<string, Text> = {
@@ -155,9 +155,12 @@ const EXPLAIN_NOTE: Text = {
   nb: 'alder, kjønn, inntekt og utdanning, før og etter justering',
 };
 
+/** Chapters whose figures are also on the page on rape. */
+const RAPE_CHAPTERS = ['kap1', 'kap2', 'kap4'];
+
 export interface RelatedLinks {
-  /** The page on what explains the differences, for the chapters it builds on. */
-  explain: { href: string; label: string; note: string } | null;
+  /** The topic pages that build on the chapter. */
+  pages: { href: string; label: string; note: string }[];
   chapters: { href: string; num: string; label: string; note: string }[];
   terms: { href: string; label: string }[];
 }
@@ -167,7 +170,12 @@ export function relatedLinks(id: string, lang: Lang): RelatedLinks {
   if (!r) throw new Error(`No related links for chapter ${id}`);
   const nextHref = nextLink(id, lang).href;
   return {
-    explain: EXPLAIN_CHAPTERS.includes(id) ? { href: explainPath[linkLang(lang)], label: pick(EXPLAIN_LABEL, lang), note: pick(EXPLAIN_NOTE, lang) } : null,
+    pages: [
+      ...(EXPLAIN_CHAPTERS.includes(id) ? [{ href: explainPath[linkLang(lang)], label: pick(EXPLAIN_LABEL, lang), note: ` ${pick(EXPLAIN_NOTE, lang)}` }] : []),
+      ...(RAPE_CHAPTERS.includes(id)
+        ? [{ href: rapePath[linkLang(lang)], label: pick({ sv: 'Våldtäkt i Sverige', en: 'Rape in Sweden' }, lang), note: pick({ sv: ': dömda och misstänkta efter bakgrund, samlat', en: ': convicted and suspected by background, in one place' }, lang) }]
+        : []),
+    ],
     chapters: r.chapters
       .filter((c) => c.id !== id && !nextHref.endsWith(`#${c.id}`))
       .map((c) => ({ href: chapterHref(c.id, lang), num: chapter(c.id).num, label: pick(chapter(c.id).kicker, lang), note: pick(c.note, lang) })),

@@ -136,6 +136,7 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
 | 6. Finland | `/finland/` (+ `/fi/suomi/`) | `/en/finland/` | 6.1 Misstänkta i Finland, 6.2 Efter ålder |
 | 7. Norge | `/norge/` (+ `/nb/norge/`) | `/en/norway/` | 7.1 Misstänkta i Norge, 7.2 Efter födelseland |
 | Vad förklarar skillnaderna? | `/vad-forklarar-skillnaderna/` | `/en/what-explains-the-differences/` | Every figure the sources give before and after taking age, sex, income, education or work into account, gathered from 1.2, 1.3, 2.1, 5.2, 6.2 and 7.1 (owner's go-ahead, December 2026). See below |
+| Våldtäkt i Sverige | `/valdtakt-statistik/` | `/en/rape-statistics-sweden/` | People convicted and suspected of rape by background and birth region, gathered from 1.1, 1.2 and 2.2 (owner's go-ahead, December 2026). See below |
 | Frågor och svar | `/fragor-och-svar/` | `/en/faq/` | Questions on terms and sources (`src/lib/faq.ts`), then every chapter's short answer grouped by part with a link to its chapter. FAQPage markup |
 | Metod och begrepp | `/metod/` | `/en/method/` | Short definitions in a grid, and the "Källor" list |
 | Om sidan | `/om/` | `/en/about/` | Why the site exists, how data is chosen, who runs it (a private person who works with data analysis; no name, owner's decision November 2026), how the work is done (editorial points, including checks against the source when data changes), errors and corrections (with the dated "Rättelser" list), cookies and visitor statistics |
@@ -193,6 +194,15 @@ Rendered by `src/components/ExplainPage.astro`; the figures and the checks of ev
 - Blue = before, orange = after, dashed line at 1 = the comparison group. Compare before and after for one group, never studies or countries with each other.
 - Never write that a factor "causes" or "explains" a difference in the text. Write that it goes together with it ("hänger ihop med"). The title is a reader's question, and the last section says what the figures cannot answer.
 - In the menu, the footer and "Läs också". Its charts have no downloadable picture yet.
+
+### Topic pages
+
+A topic people search for can have a page of its own, starting with rape (`src/components/RapePage.astro`, `src/lib/rape.ts`, December 2026). Rules:
+
+- Only figures already in the chapters, drawn with the chapters' own chart code. Every claim has a check that stops the build.
+- Always show the comparison group next to the group, and end with what the figures do not show.
+- Not in the menu or the footer. Linked from "Läs också" in the chapters it builds on, and listed in the sitemap and `/llms.txt`. Its charts link to the chapters and their table pages, and have no pictures of their own.
+- Sections use `ExplainSection.astro`; the overview table and the last section use `src/styles/topic.css`, shared with "Vad förklarar skillnaderna?".
 
 ### Chart pictures
 
