@@ -39,7 +39,7 @@ const localNote = isLocal(lang)
         {toc.map((t) => (
           <li>
             <a href={t.href}>
-              <span class="num">{t.num}</span>
+              {t.num && <span class="num">{t.num}</span>}
               {t.label}
             </a>
           </li>

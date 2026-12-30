@@ -1,0 +1,478 @@
+---
+// "Vad förklarar skillnaderna?": what the sources say about age, sex, income, education and work, gathered from the
+// chapters. No new sources and no calculations of its own: see src/lib/explain.ts, which also checks every claim.
+import Base from '../layouts/Base.astro';
+import ChapterNav from './ChapterNav.astro';
+import ExplainSection from './ExplainSection.astro';
+import Footer from './Footer.astro';
+import Legend, { type LegendItem } from './Legend.astro';
+import PageHead from './PageHead.astro';
+import BarChart from './charts/BarChart.astro';
+import DotChart from './charts/DotChart.astro';
+import { ADJ_LABEL, ADJ_ORDER } from '../lib/chapters/kap12';
+import { buildKap2Data, buildKap2Spec, TOTAL } from '../lib/chapters/kap2';
+import { chapter } from '../lib/chapters';
+import { loadOrigin, loadSuspectsByBackground, loadTableB6 } from '../lib/data';
+import { beforeAfterSpec, buildExplain, overview } from '../lib/explain';
+import { round } from '../lib/calc';
+import { formatNumber } from '../lib/format';
+import { explainPath, methodPath } from '../lib/parts';
+import { pageDate } from '../lib/pageDates';
+import { site, absoluteUrl } from '../lib/site';
+import { SOURCES } from '../lib/sources';
+import { IN_LANGUAGE, localePath, tr, type BaseLang as Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const L = (sv: string, en: string) => tr(lang, sv, en);
+const n1 = (v: number) => formatNumber(round(v, 1), 1, lang);
+const path = explainPath[lang];
+const pageUrl = absoluteUrl(path);
+
+const e = buildExplain();
+const table = overview(e, lang);
+const title = L('Vad förklarar skillnaderna i brottsstatistiken?', 'What explains the differences in crime statistics?');
+const metaTitle = L('Brott och invandring: vad förklarar skillnaderna?', 'Crime and immigration in Sweden: what explains the differences?');
+const description = L(
+  'Hur mycket av skillnaderna i brottsstatistiken hänger ihop med ålder, kön, inkomst och utbildning? Siffror före och efter justering från Sverige, Danmark, Norge och Finland, med källor.',
+  'How much of the differences in crime statistics goes together with age, sex, income and education? Figures before and after adjustment from Sweden, Denmark, Norway and Finland, with sources.',
+);
+
+const suspects = loadSuspectsByBackground();
+const regionSpec = buildKap2Spec(buildKap2Data(loadOrigin(), new Map(suspects.map((r) => [r.crimeOrder, r.depth])), loadTableB6()), 'region', TOTAL, 'risk', lang);
+
+const noSpec = beforeAfterSpec(
+  lang,
+  (['innvandrere', 'norskfodte'] as const).map((c) => ({
+    label: c === 'innvandrere' ? L('Invandrare', 'Immigrants') : L('Barn till två invandrare, födda i Norge', 'Norwegian-born to immigrant parents'),
+    bars: [
+      { label: L('Alla åldrar, båda könen', 'All ages, both sexes'), value: e.noRatio(c, 'all'), after: false },
+      { label: L('Bara män 15–24 år', 'Only men aged 15–24'), value: e.noRatio(c, 'men15_24'), after: true },
+    ],
+  })),
+  L('Övriga befolkningen = 1', 'Rest of the population = 1'),
+  L(`Misstänkta (siktade) i Norge ${e.noPeriod}, gånger övriga befolkningen.`, `Charged in Norway ${e.noPeriod}, times the rest of the population.`),
+);
+const dkSpec = beforeAfterSpec(
+  lang,
+  (['eftk_ikkevest', 'indv_ikkevest'] as const).map((g) => ({
+    label: g === 'eftk_ikkevest' ? L('Barn till invandrare, icke-västliga länder', 'Descendants, non-Western countries') : L('Invandrare, icke-västliga länder', 'Immigrants, non-Western countries'),
+    bars: ADJ_ORDER.map((a) => ({ label: ADJ_LABEL[a][lang], value: e.dk('man', g, a), after: a !== 'ingen' })),
+  })),
+  L('Alla män = 1', 'All men = 1'),
+  L(`Lagförda män i Danmark ${e.dkYear}, gånger genomsnittet för alla män.`, `Convicted men in Denmark ${e.dkYear}, times the average for all men.`),
+);
+const incomeSpec = beforeAfterSpec(
+  lang,
+  (['man', 'kvinna'] as const).flatMap((s) =>
+    (['utrikesfodd', 'andra_gen'] as const).map((g) => ({
+      label: `${s === 'man' ? L('Män', 'Men') : L('Kvinnor', 'Women')}, ${g === 'utrikesfodd' ? L('utrikesfödda', 'born abroad') : L('barn till två invandrare', 'children of two immigrants')}`,
+      bars: [
+        { label: L('Alla familjer', 'All families'), value: e.rr('alla', s, g), after: false },
+        { label: L('Familjer med lägst inkomster', 'Lowest-income families'), value: e.rr('laginkomst', s, g), after: true },
+      ],
+    })),
+  ),
+  L('Minst en inrikesfödd förälder = 1', 'At least one Swedish-born parent = 1'),
+  L(`Lagförda före 25 års ålder, födda ${e.cohort}, gånger jämförelsegruppen.`, `Convicted before age 25, born ${e.cohort}, times the comparison group.`),
+);
+const key = (before: string, after: string, mark: 'bar' | 'dot', ref: string): LegendItem[] => [
+  { label: before, color: '#1D4E89', mark },
+  { label: after, color: '#C2410C', mark },
+  { label: ref, color: '#121212', mark: 'dash' },
+];
+const link = (href: string, text: string) => `<a href="${href}">${text}</a>`;
+const src = {
+  bra2021: link(SOURCES.bra2021.url, L('Brå rapport 2021:9', 'Brå report 2021:9')),
+  bra2005: link(SOURCES.bra2005.url, L('Brå rapport 2005:17', 'Brå report 2005:17')),
+  backman: link(SOURCES.backman2021.url, L('Bäckman m.fl. 2021', 'Bäckman et al. 2021')),
+  dst: link(SOURCES.dstIndv2025.url, 'Danmarks Statistik, Indvandrere i Danmark 2025'),
+  ssb: link(SOURCES.ssbSiktede.url, 'SSB, Siktelser og siktede personer etter innvandringsbakgrunn'),
+  fi: link(SOURCES.tk13zk.url, L('Statistikcentralen, StatFin, tabell 13zk', 'Statistics Finland, StatFin, table 13zk')),
+};
+const citations = [SOURCES.bra2021, SOURCES.bra2005, SOURCES.backman2021, SOURCES.dstIndv2025, SOURCES.ssbSiktede, SOURCES.tk13zk].map((s) => s.url);
+const toc = [
+  { href: '#oversikt', label: L('Översikt', 'Overview') },
+  { href: '#fodelseomrade', label: L('Fyra faktorer på en gång', 'Four factors at once') },
+  { href: '#alder', label: L('Ålder', 'Age') },
+  { href: '#arbete', label: L('Arbete, utbildning och inkomst', 'Work, education and income') },
+  { href: '#familj', label: L('Uppväxt med låg inkomst', 'Growing up with a low income') },
+  { href: '#granser', label: L('Det siffrorna inte visar', 'What the figures do not show') },
+].map((t) => ({ ...t, num: '' }));
+
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.name, item: absoluteUrl(localePath(lang, '/')) },
+      { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+    ],
+  },
+  {
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: title,
+    description,
+    url: pageUrl,
+    inLanguage: IN_LANGUAGE[lang],
+    mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+    isPartOf: { '@id': `${site.url}#website` },
+    author: { '@id': `${site.url}#publisher` },
+    publisher: { '@id': `${site.url}#publisher` },
+    dateModified: pageDate(path),
+    isBasedOn: citations,
+  },
+];
+---
+
+<Base title={`${metaTitle} · ${site.name}`} description={description} lang={lang} path={path} citations={citations} jsonLdNodes={jsonLd}>
+  <div class="wrap">
+    <ChapterNav lang={lang} />
+    <PageHead
+      kicker={site.name}
+      title={title}
+      intro={L(
+        'Grupperna skiljer sig åt i ålder, kön, inkomst och utbildning, och det hänger ihop med hur ofta människor misstänks och lagförs. När källorna räknar med sådant blir skillnaderna oftast mindre, men de flesta finns kvar. Här är siffrorna före och efter.',
+        'The groups differ in age, sex, income and education, and these go together with how often people are suspected and convicted. When the sources take them into account, the differences usually become smaller, but most of them remain. Here are the figures before and after.',
+      )}
+      toc={toc}
+      path={path}
+      lang={lang}
+    />
+    <main>
+      <section id="oversikt" class="overview" aria-labelledby="oversikt-h">
+        <h2 id="oversikt-h">{L('Översikt: före och efter', 'Overview: before and after')}</h2>
+        <p class="lead">
+          {L(
+            'Hur många gånger så vanligt det var att misstänkas eller lagföras som i jämförelsegruppen. 1,0× betyder lika vanligt.',
+            'How many times as common it was to be suspected or convicted as in the comparison group. 1.0× means equally common.',
+          )}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{L('Grupp', 'Group')}</th>
+              <th scope="col" class="num">{L('Före', 'Before')}</th>
+              <th scope="col" class="num">{L('Efter', 'After')}</th>
+            </tr>
+          </thead>
+          {
+            table.map((c) => (
+              <tbody>
+                <tr><th scope="rowgroup" colspan="3" class="country">{c.country}</th></tr>
+                {c.rows.map((r) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={r.href}>{r.group}</a>
+                      <span class="detail">{L('Räknat med: ', 'Taking into account: ')}{r.account}.</span>
+                      <span class="detail">{L('Jämfört med: ', 'Compared with: ')}{r.compared}.</span>
+                    </th>
+                    <td class="num">{r.before}</td>
+                    <td class="num after">{r.after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+        <div class="note">
+          <strong>{L('Läs så här. ', 'How to read this. ')}</strong>
+          {L(
+            'Jämför före och efter på samma rad, inte raderna med varandra. Länderna och studierna har olika grupper, brott, år och jämförelsegrupper. Misstänkt är inte dömd. Tal avrundade till en decimal.',
+            'Compare before and after on the same row, not the rows with each other. The countries and studies have different groups, offences, years and comparison groups. Suspected is not convicted. Figures are rounded to one decimal.',
+          )}
+        </div>
+        <p class="source">
+          {L('Källor: ', 'Sources: ')}<Fragment set:html={[
+            `${src.bra2021}${L(', tabellbilaga 1', ', table appendix 1')}`,
+            `${src.bra2005}${L(', tabell 7 och 10', ', tables 7 and 10')}`,
+            `${src.backman}${L(', tabell 1 och 2', ', tables 1 and 2')}`,
+            `${src.dst}${L(', tabell 6.5 och 6.7', ', tables 6.5 and 6.7')}`,
+            `${src.ssb}${L(', tabell 3', ', table 3')}`,
+            `${src.fi}`,
+          ].join('; ')} />.
+        </p>
+      </section>
+
+      <ExplainSection
+        id="fodelseomrade"
+        lang={lang}
+        kicker={L('Sverige · Fyra faktorer på en gång', 'Sweden · Four factors at once')}
+        chapters={['kap2', 'kap5']}
+        title={L(
+          `Med hänsyn till ålder, kön, inkomst och utbildning blev överrisken lägre för ${e.lower} av ${e.regions.length} födelseområden, och ${e.above} låg kvar över jämförelsegruppen`,
+          `Taking age, sex, income and education into account, the excess risk fell for ${e.lower} of ${e.regions.length} birth regions, and ${e.above} remained above the comparison group`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `Brå har räknat om siffrorna som om varje grupp hade samma ålder, kön, inkomst och utbildning som inrikesfödda med två inrikesfödda föräldrar. Överriskerna låg mellan ${n1(e.before.min)} och ${n1(e.before.max)} före och mellan ${n1(e.after.min)} och ${n1(e.after.max)} efter. Brås äldre studie, för 1997–2001, visar samma mönster för alla utrikesfödda tillsammans: ${n1(e.bra2005('utr', 'ostand'))} före och ${n1(e.bra2005('utr', 'stand'))} efter.`,
+            `Brå recalculated the figures as if each group had the same age, sex, income and education as people born in Sweden with two Swedish-born parents. The excess risks ranged from ${n1(e.before.min)} to ${n1(e.before.max)} before and from ${n1(e.after.min)} to ${n1(e.after.max)} after. Brå’s older study, for 1997–2001, shows the same pattern for everyone born abroad together: ${n1(e.bra2005('utr', 'ostand'))} before and ${n1(e.bra2005('utr', 'stand'))} after.`,
+          )}
+        </p>
+        <Legend items={key(L('Före', 'Before'), L('Efter', 'After'), 'dot', L('Inrikesfödda med två inrikesfödda föräldrar = 1', 'Born in Sweden with two Swedish-born parents = 1'))} />
+        <DotChart spec={regionSpec} />
+        <Fragment slot="note">
+          {L(
+            'Misstänkta för brott någon gång 2015–2018. Misstänkt är inte dömd. Talen efter är Brås beräkning, inte en faktisk andel. Tabellerna i Brås nyare rapport anger dem per födelseområde, inte för alla utrikesfödda tillsammans och inte för barn till invandrare.',
+            'Suspected of crime at some point in 2015–2018. Suspected is not convicted. The figures after are Brå’s calculation, not an actual share. The tables in Brå’s newer report give them by birth region, not for everyone born abroad together and not for children of immigrants.',
+          )}
+        </Fragment>
+        <Fragment slot="source">
+          {L('Källor: ', 'Sources: ')}<Fragment set:html={`${src.bra2021}${L(', tabellbilaga 1; ', ', table appendix 1; ')}${src.bra2005}${L(', tabell 7 och 10', ', tables 7 and 10')}`} />.
+        </Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="alder"
+        lang={lang}
+        kicker={L('Norge, Danmark och Finland · Ålder', 'Norway, Denmark and Finland · Age')}
+        chapters={['kap15', 'kap12', 'kap14']}
+        title={L(
+          `Åldern kan både minska och öka skillnaden: bland unga män i Norge var den ${n1(e.noRatio('norskfodte', 'men15_24'))} gånger för barn till två invandrare, mot ${n1(e.noRatio('norskfodte', 'all'))} i alla åldrar`,
+          `Age can make the difference smaller or larger: among young men in Norway it was ${n1(e.noRatio('norskfodte', 'men15_24'))} times for children of two immigrants, against ${n1(e.noRatio('norskfodte', 'all'))} at all ages`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `Unga misstänks och lagförs oftare än äldre, men barn misstänks sällan. Därför beror effekten på hur gammal gruppen är. Barn till invandrare i Norge är i genomsnitt mycket unga, vilket drar ner deras tal när alla åldrar räknas. I Danmark, där bara personer 15–79 år räknas, blev det tvärtom: för män som är barn till invandrare från icke-västliga länder sjönk talet från ${n1(e.dk('man', 'eftk_ikkevest', 'ingen'))} till ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} gånger genomsnittet med hänsyn till ålder. I Finland misstänktes män 18–29 år med utländsk bakgrund födda i landet ${n1(e.fiYoung.min)} till ${n1(e.fiYoung.max)} gånger så ofta som jämnåriga med finländsk bakgrund.`,
+            `Young people are suspected and convicted more often than older people, but children are rarely suspected. The effect therefore depends on how old the group is. Children of immigrants in Norway are on average very young, which pulls their rate down when all ages are counted. In Denmark, where only people aged 15–79 are counted, it was the other way round: for men who are descendants of immigrants from non-Western countries, the figure fell from ${n1(e.dk('man', 'eftk_ikkevest', 'ingen'))} to ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} times the average taking age into account. In Finland, men aged 18–29 with a foreign background born in the country were suspected ${n1(e.fiYoung.min)} to ${n1(e.fiYoung.max)} times as often as men of the same age with a Finnish background.`,
+          )}
+        </p>
+        <Legend items={key(L('Alla åldrar, båda könen', 'All ages, both sexes'), L('Bara män 15–24 år', 'Only men aged 15–24'), 'bar', L('Övriga befolkningen = 1', 'Rest of the population = 1'))} />
+        <BarChart spec={noSpec} />
+        <Fragment slot="note">
+          {L(
+            `Diagrammet visar Norge ${e.noPeriod}. Unga män jämförs med andra män i samma ålder. Siktad betyder att polisen eller åklagaren anser att personen har begått brottet, inte att personen är dömd. Alla lagöverträdelser räknas, även trafikbrott. Jämförelsen tar inte hänsyn till inkomst eller utbildning.`,
+            `The chart shows Norway ${e.noPeriod}. Young men are compared with other men of the same age. Charged means that the police or prosecution find that the person committed the offence, not that the person is convicted. All offences are counted, including traffic offences. The comparison does not take income or education into account.`,
+          )}
+        </Fragment>
+        <Fragment slot="source">
+          {L('Källor: ', 'Sources: ')}<Fragment set:html={`${src.ssb}${L(', tabell 3; ', ', table 3; ')}${src.dst}${L(', tabell 6.5; ', ', table 6.5; ')}${src.fi}`} />.
+        </Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="arbete"
+        lang={lang}
+        kicker={L('Danmark · Arbete, utbildning och inkomst', 'Denmark · Work, education and income')}
+        chapters={['kap12']}
+        title={L(
+          `Män som är barn till invandrare från icke-västliga länder lagfördes minst dubbelt så ofta som genomsnittet i Danmark ${e.dkYear}, med varje justering`,
+          `Men who are descendants of immigrants from non-Western countries were convicted at least twice as often as average in Denmark in ${e.dkYear}, with every adjustment`,
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `Danmarks Statistik räknar med ålder och en sak till åt gången. För barn till invandrare från icke-västliga länder gjorde familjens utbildning störst skillnad: ${n1(e.dk('man', 'eftk_ikkevest', 'alder_utb'))} gånger genomsnittet, mot ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} med bara ålder. För män som själva invandrat från icke-västliga länder låg talet på ${n1(e.dk('man', 'indv_ikkevest', 'ingen'))} före och ${n1(e.dkFurther('man', 'indv_ikkevest').min)} efter alla tre justeringarna var för sig.`,
+            `Danmarks Statistik takes age and one more factor into account at a time. For descendants of immigrants from non-Western countries, family education made the largest difference: ${n1(e.dk('man', 'eftk_ikkevest', 'alder_utb'))} times the average, against ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} with age alone. For men who themselves immigrated from non-Western countries, the figure was ${n1(e.dk('man', 'indv_ikkevest', 'ingen'))} before and ${n1(e.dkFurther('man', 'indv_ikkevest').min)} after each of the three adjustments on its own.`,
+          )}
+        </p>
+        <Legend items={key(L('Före', 'Before'), L('Efter, med hänsyn till det som står vid stapeln', 'After, taking into account what is written by the bar'), 'bar', L('Alla män 15–79 år = 1', 'All men aged 15–79 = 1'))} />
+        <BarChart spec={dkSpec} />
+        <Fragment slot="note">
+          {L(
+            `Danmarks Statistiks index delat med 100. Alla lagföringar räknas, även trafikbrott. Alla faktorer räknas inte in samtidigt, så diagrammet visar inte vad som skulle återstå om de gjorde det. Kvinnor finns i kapitel ${chapter('kap12').num}.`,
+            `Danmarks Statistik’s index divided by 100. All convictions are counted, including traffic offences. The factors are not all taken into account at the same time, so the chart does not show what would remain if they were. Women are in chapter ${chapter('kap12').num}.`,
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.dst}${L(', tabell 6.5 och 6.7', ', tables 6.5 and 6.7')}`} />.</Fragment>
+      </ExplainSection>
+
+      <ExplainSection
+        id="familj"
+        lang={lang}
+        kicker={L('Sverige · Uppväxt med låg inkomst', 'Sweden · Growing up with a low income')}
+        chapters={['kap9']}
+        title={L(
+          'I familjer med lägst inkomster var skillnaden mindre bland män och omvänd bland kvinnor',
+          'In the lowest-income families the difference was smaller among men and reversed among women',
+        )}
+      >
+        <p slot="intro">
+          {L(
+            `En studie från Stockholms universitet jämför grupperna både i alla familjer och bara i tiondelen med lägst inkomster. Bland män födda ${e.cohort} lagfördes utrikesfödda ${n1(e.rr('alla', 'man', 'utrikesfodd'))} gånger så ofta före 25 års ålder i alla familjer, och ${n1(e.rr('laginkomst', 'man', 'utrikesfodd'))} gånger så ofta i familjerna med lägst inkomster. Bland kvinnor var talen ${n1(e.rr('alla', 'kvinna', 'utrikesfodd'))} och ${n1(e.rr('laginkomst', 'kvinna', 'utrikesfodd'))}, alltså mer sällan än jämförelsegruppen i familjerna med lägst inkomster.`,
+            `A study from Stockholm University compares the groups both in all families and only in the tenth with the lowest incomes. Among men born in ${e.cohort}, those born abroad were convicted ${n1(e.rr('alla', 'man', 'utrikesfodd'))} times as often before age 25 in all families, and ${n1(e.rr('laginkomst', 'man', 'utrikesfodd'))} times as often in the lowest-income families. Among women the figures were ${n1(e.rr('alla', 'kvinna', 'utrikesfodd'))} and ${n1(e.rr('laginkomst', 'kvinna', 'utrikesfodd'))}, that is less often than the comparison group in the lowest-income families.`,
+          )}
+        </p>
+        <Legend items={key(L('Alla familjer', 'All families'), L('Familjer med lägst inkomster', 'Lowest-income families'), 'bar', L('Inrikesfödda med minst en inrikesfödd förälder = 1', 'Born in Sweden with at least one Swedish-born parent = 1'))} />
+        <BarChart spec={incomeSpec} />
+        <Fragment slot="note">
+          {L(
+            'I varje par jämförs grupperna inom samma slags familjer. Att skillnaden är mindre betyder inte att färre lagfördes: i alla grupper var andelen högre i familjerna med lägst inkomster. Andra skillnader än inkomst är inte med, och grupperna är mindre, så siffrorna är osäkrare.',
+            'In each pair, the groups are compared within the same kind of families. A smaller difference does not mean that fewer were convicted: in every group the share was higher in the lowest-income families. Differences other than income are not included, and the groups are smaller, so the figures are less certain.',
+          )}
+        </Fragment>
+        <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.backman}${L(', tabell 1 och 2. Stockholms universitet. CC BY 4.0', ', tables 1 and 2. Stockholm University. CC BY 4.0')}`} />.</Fragment>
+      </ExplainSection>
+
+      <section id="granser" class="limits" aria-labelledby="granser-h">
+        <h2 id="granser-h">{L('Det siffrorna inte visar', 'What the figures do not show')}</h2>
+        <ul>
+          <li>
+            <strong>{L('Orsaker.', 'Causes.')}</strong>
+            {L(
+              ' En justering visar hur mycket av skillnaden som hänger ihop med till exempel inkomst. Den visar inte att inkomsten är orsaken, och den visar inte vad resten beror på.',
+              ' An adjustment shows how much of the difference goes together with, for example, income. It does not show that income is the cause, and it does not show what the rest is due to.',
+            )}
+          </li>
+          <li>
+            <strong>{L('Allt som skiljer grupperna åt.', 'Everything that differs between the groups.')}</strong>
+            {L(
+              ' Källorna kan bara räkna med det som finns i registren, och de räknar med olika saker.',
+              ' The sources can only take into account what is in the registers, and they take different things into account.',
+            )}
+          </li>
+          <li>
+            <strong>{L('Alla brott.', 'All crime.')}</strong>
+            {L(
+              ' Statistiken räknar personer som har misstänkts eller lagförts. Brott som aldrig anmäls eller klaras upp är inte med.',
+              ' The statistics count people who have been suspected or convicted. Crimes that are never reported or solved are not included.',
+            )}
+          </li>
+          <li>
+            <strong>{L('Enskilda personer.', 'Individuals.')}</strong>
+            {L(
+              ' Talen gäller grupper. De säger inget om en enskild person.',
+              ' The figures are about groups. They say nothing about any one person.',
+            )}
+          </li>
+        </ul>
+        <p>
+          <a href={`${methodPath[lang]}#begrepp-overrisk`}>{L('Vad överrisk betyder', 'What excess risk means')}</a>
+        </p>
+      </section>
+    </main>
+    <Footer lang={lang} path={path} />
+  </div>
+</Base>
+
+<style>
+  .overview,
+  .limits {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 48px 0;
+    border-top: 1px solid var(--ink);
+    scroll-margin-top: calc(var(--sticky-nav-h) + 8px);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    line-height: 1.14;
+    font-weight: 500;
+  }
+  .lead {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--text-body);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  th {
+    text-align: left;
+    font-weight: 400;
+  }
+  thead th {
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--ink);
+  }
+  tbody tr + tr {
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody th,
+  td {
+    padding: 12px 0;
+    vertical-align: top;
+  }
+  tbody th.country {
+    padding: 20px 0 4px;
+    font-weight: 600;
+  }
+  .detail {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .num {
+    width: 110px;
+    padding-left: 12px;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  td.num {
+    font-weight: 600;
+    color: var(--focus);
+  }
+  td.after {
+    color: var(--second);
+  }
+  .note {
+    background: var(--panel);
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .note strong,
+  .limits strong {
+    font-weight: 600;
+  }
+  .source {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .source :global(a) {
+    color: var(--text-muted);
+  }
+  .limits ul {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .limits p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .limits a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (max-width: 640px) {
+    .overview,
+    .limits {
+      padding: 32px 0;
+    }
+    h2 {
+      font-size: 26px;
+    }
+    .lead {
+      font-size: 18px;
+    }
+    .num {
+      width: 74px;
+      padding-left: 8px;
+    }
+  }
+</style>

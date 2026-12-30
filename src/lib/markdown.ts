@@ -1,6 +1,6 @@
 // Markdown copies of the table pages and llms.txt. Same text and numbers as the HTML pages.
 import { chapter, chapterHref } from './chapters';
-import { aboutPath, faqPath, methodPath, parts, type PartInfo } from './parts';
+import { aboutPath, explainPath, faqPath, methodPath, parts, type PartInfo } from './parts';
 import { columnIn, dataDictionary } from './dataDictionary';
 import { type TablePageUrls } from './dataPages';
 import { LANG_NAME, LOCAL_LANGS, tr, type BaseLang as Lang } from './i18n';
@@ -146,6 +146,8 @@ export function llmsTxt(
     `- [Startsidan](${site.url}): nyckeltal och de ${parts.length} delarna.`,
     `- [Frågor och svar](${absoluteUrl(faqPath.sv)}): korta svar med källa och förbehåll på vanliga frågor, och begreppen invandrare, misstänkt, lagförd, överrisk och utländsk bakgrund.`,
     `- [Questions and answers, in English](${absoluteUrl(faqPath.en)})`,
+    `- [Vad förklarar skillnaderna?](${absoluteUrl(explainPath.sv)}): siffror före och efter justering för ålder, kön, inkomst och utbildning, från Sverige, Danmark, Norge och Finland.`,
+    `- [What explains the differences?, in English](${absoluteUrl(explainPath.en)})`,
     `- [Metod och begrepp](${absoluteUrl(methodPath.sv)}): begrepp och alla källor.`,
     `- [Om sidan](${absoluteUrl(aboutPath.sv)}): vem som står bakom sidan, rättelser och besöksstatistik.`,
     `- [Method and terms, in English](${absoluteUrl(methodPath.en)})`,

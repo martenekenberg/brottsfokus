@@ -98,5 +98,13 @@
   "/en/about/": {
     "date": "2026-11-26",
     "sha256": "0e82f2e17ee8acc7d6574d8322dad90fdce7713edaa3f96e2ca336b9b90b4067"
+  },
+  "/vad-forklarar-skillnaderna/": {
+    "date": "2026-12-30",
+    "sha256": "f18c5d63e63a8b6d26d5dfb851a942d3d1b29972447ad11a0b545f7306b4620f"
+  },
+  "/en/what-explains-the-differences/": {
+    "date": "2026-12-30",
+    "sha256": "40c025974e4fc21b9ebbb05b00ace21d714dc36c33cdb80d64c6bea543ead429"
   }
 }

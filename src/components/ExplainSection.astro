@@ -1,0 +1,119 @@
+---
+// One section on the "Vad förklarar skillnaderna?" page, with the same pattern as a chapter: kicker, headline,
+// intro, chart, "Läs så här" box, source line and links to the chapter and its table page.
+import { chapter, chapterHref } from '../lib/chapters';
+import { tablePage } from '../lib/dataPages';
+import { pick, tr, type BaseLang as Lang } from '../lib/i18n';
+
+interface Props {
+  id: string;
+  kicker: string;
+  title: string;
+  /** Chapters the figures come from. */
+  chapters: string[];
+  lang: Lang;
+}
+const { id, kicker, title, chapters, lang } = Astro.props;
+const link = (c: string) => `${chapter(c).num} ${pick(chapter(c).kicker, lang)}`;
+---
+
+<section id={id} class="explain chart-block" aria-labelledby={`${id}-h`}>
+  <p class="kicker">{kicker}</p>
+  <h2 id={`${id}-h`}>{title}</h2>
+  <div class="intro"><slot name="intro" /></div>
+  <slot />
+  <div class="note">
+    <strong>{tr(lang, 'Läs så här. ', 'How to read this. ')}</strong>
+    <slot name="note" />
+  </div>
+  <p class="source"><slot name="source" /></p>
+  <ul class="links">
+    {chapters.map((c) => (
+      <li>
+        <a href={chapterHref(c, lang)}>{link(c)}</a>
+        <a href={tablePage(c, lang).path}>{tr(lang, 'Tabell och CSV-fil', 'Table and CSV file')}<span class="visually-hidden">: {link(c)}</span></a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .explain {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 56px 0;
+    border-top: 1px solid var(--ink);
+    scroll-margin-top: calc(var(--sticky-nav-h) + 8px);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    line-height: 1.14;
+    font-weight: 500;
+  }
+  .intro {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--text-body);
+  }
+  .intro :global(p) {
+    margin: 0;
+  }
+  .note {
+    background: var(--panel);
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .note strong {
+    font-weight: 600;
+  }
+  .source {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .source :global(a) {
+    color: var(--text-muted);
+  }
+  .links {
+    list-style: none;
+    margin: -12px 0 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  .links li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 640px) {
+    .explain {
+      padding: 36px 0;
+    }
+    h2 {
+      font-size: 26px;
+    }
+    .intro {
+      font-size: 18px;
+    }
+  }
+</style>

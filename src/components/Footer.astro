@@ -1,6 +1,7 @@
 ---
 import LanguageMenu from './LanguageMenu.astro';
 import { tablesIndexPath } from '../lib/dataPages';
+import { explainPath } from '../lib/parts';
 import { isLocal, linkLang, localePath, tr, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -17,6 +18,7 @@ const tablesLabel = tr(lang, 'Tabeller och CSV-filer', 'Tables and CSV files', {
   <span>{tr(lang, 'Brottsfokus · Sammanställning av offentlig statistik', 'Brottsfokus · A compilation of official statistics', { da: 'Brottsfokus · En samling af officiel statistik', fi: 'Brottsfokus · Koonti virallisista tilastoista', nb: 'Brottsfokus · En samling offentlig statistikk' })}</span>
   <div class="links">
     <a href={tablesIndexPath(lang)} hreflang={isLocal(lang) ? 'en' : undefined}>{tablesLabel}</a>
+    {!isLocal(lang) && <a href={explainPath[lang]}>{tr(lang, 'Vad förklarar skillnaderna?', 'What explains the differences?')}</a>}
     <LanguageMenu path={path} lang={lang} />
     <a href="#top">{tr(lang, 'Till början ↑', 'Back to top ↑', { da: 'Til toppen ↑', fi: 'Alkuun ↑', nb: 'Til toppen ↑' })}</a>
   </div>
