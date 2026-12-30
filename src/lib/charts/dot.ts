@@ -67,7 +67,9 @@ export function layoutDotChart(spec: DotChartSpec, width: number): DotLayout {
   // Width of one printed value; percentages with two decimals need more room.
   const oneValue = spec.format === 'pct2' ? (narrow ? 50 : 60) : narrow ? 42 : 52;
   const valueCol = hasSecondary ? oneValue * 2 + 4 : oneValue + 4;
-  const labelCol = narrow ? 0 : Math.min(300, Math.round(width * 0.32));
+  // Wide enough for the longest row label, so none is cut off at the left edge.
+  const longest = Math.ceil(Math.max(0, ...spec.rows.map((r) => r.label.length)) * 13 * 0.54);
+  const labelCol = narrow ? 0 : Math.max(Math.min(300, Math.round(width * 0.32)), Math.min(longest, Math.round(width * 0.5)));
   const rowHeight = narrow ? 44 : 30;
   const top = 34;
   const x0 = labelCol + (narrow ? 20 : 16);

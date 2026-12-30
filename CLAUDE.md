@@ -151,7 +151,7 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
    - chart
    - "Läs så här" box with caveats: the required caveats in a few short sentences. Technical notes (rounding, computed years, footnote mismatches) go in the table page's "Läs så här" (owner's decision, November 2026)
    - source line
-   - link to its table page
+   - links to its table page and to the chart as a picture
    - "Om uppgifterna" panel: each study, the years its figures cover and when it was published (`src/lib/chapterFacts.ts`, years from the data where the data holds them), so the period is never confused with the site's update date
    - "Kort svar" boxes, if any (`src/components/ShortAnswer.astro`, slot `answers`): a search question, an answer with numbers computed from the data, one caveat and the source. Owner-approved questions, November 2026. Defined once in `src/lib/shortAnswers.ts` and shown both in the chapter and on Frågor och svar. "Invandrare" may be used in questions and once in the answer, meaning utrikesfödda only (defined on Metod); never for citizenship, "utländsk bakgrund" or people born in Sweden (write "barn till invandrare"). Headlines may say "barn till två invandrare" for inrikesfödda med två utrikesfödda föräldrar (defined on Metod). "Nästan dubbelt" covers ratios from 1.75 up to 2 (2.1 headline, owner approved November 2026)
    - second charts, if any (`src/components/SubChart.astro`)
@@ -182,6 +182,15 @@ Added at the owner's request, 26 November 2026. A country part also has a page i
 - The language menu (`src/components/LanguageMenu.astro`) lists every language a page exists in, each in its own name, in the page header, the masthead and the footer. The front page cards link to the translations ("Læs på dansk", "Lue suomeksi", "Les på norsk"). `hreflang` links and the sitemap list all versions.
 - Danish number format: decimal comma, full stop as thousands separator (`1.234,5`). Finnish and Norwegian: as Swedish.
 - The Danish, Finnish and Norwegian copy is a first translation by Claude. A native speaker should read it before it is treated as final.
+
+### Chart pictures
+
+Every chart can be downloaded as a picture ("Ladda ner bild" under the chart, owner's request, December 2026), and each part page has its own 1200 × 630 image for when it is shared. `scripts/chart-images.cjs` (`npm run chartimages`) draws both from the built pages, in every language the page exists in, and saves them in `public/bilder/<language>/`. Rules:
+
+- A picture carries the kicker, headline, intro, legend, chart, "Läs så här" note, the years the figures cover, the source line and the page's address, so it can stand on its own. The share image has room only for a short line with the measure, the main caveat and the source (`shareCaption`).
+- Charts with menus are drawn in their first view, and the link says which (`imageDetail`).
+- The list of pictures, their file names and the chart each part page shares are in `src/lib/chartImages.ts`. A chart is marked with `data-picture="<id>"`, and `ImageLink.astro` links to its file. A sentence in a note that is only about one of a chapter's charts goes in `<span data-picture-only="<id>">`.
+- The script needs Playwright with Chromium and redraws only pages that changed. Use `npm run chartimages -- --all` after changing the script or the styles.
 
 ### Table pages
 
@@ -278,7 +287,8 @@ A "Källor" list with all links goes in the Metod section.
 - After changing copy, charts or data, run `npm run pagedates` last (it builds the site) and commit `src/lib/pageDates.json`.
 - After changing a file in `data/`, run `npm run datadates` and `npm run sifferkontroll`, and commit the results.
 - When a published number is corrected, add a dated entry under "Rättelser" in Om sidan (`src/components/About.astro`), in both languages.
-- The share images (`public/og.png`, `public/og-en.png`) are drawn by `scripts/og-image.cjs`. Redraw them when the site description changes.
+- The general share images (`public/og.png`, `public/og-en.png`) are drawn by `scripts/og-image.cjs`. Redraw them when the site description changes. Part pages have their own (see "Chart pictures").
+- After changing anything on a part page (copy, chart, data), run `npm run chartimages` before `npm run pagedates`, and commit `public/bilder/` and `src/lib/chartImages.json`. The build stops if a picture no longer matches its page.
 - When a decision isn't covered here, pick the simplest option that fits the design and tell me what you chose.
 - End every reply to me with a suggested next step (owner's request, November 2026).
 - When suggesting URLs to submit or inspect in Google Search Console (or Bing Webmaster Tools), give each full URL in its own code block, so it has a copy button (owner's request, November 2026).

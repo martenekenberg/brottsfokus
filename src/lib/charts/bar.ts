@@ -93,7 +93,10 @@ export function layoutBarChart(spec: BarChartSpec, width: number): BarLayout {
   const narrow = width < BAR_NARROW;
   const barHeight = 18;
   const gap = narrow ? 10 : 8;
-  const labelCol = narrow ? 0 : Math.min(300, Math.round(width * 0.3));
+  // Wide enough for the longest row label, so none is cut off at the left edge.
+  const rowLabels = spec.groups.flatMap((g) => (spec.hideBarLabels || isSimple(g) ? [g.label] : g.bars.map((b) => b.label)));
+  const longest = Math.ceil(Math.max(0, ...rowLabels.map((l) => l.length)) * 13 * 0.54);
+  const labelCol = narrow ? 0 : Math.max(Math.min(300, Math.round(width * 0.3)), Math.min(longest, Math.round(width * 0.55)));
   const x0 = narrow ? 0 : labelCol + 12;
   const valueSpace = 64;
   let max = spec.xMax ?? 0;

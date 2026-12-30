@@ -3,6 +3,7 @@
 // "Om uppgifterna" panel, "Kort svar" boxes (src/lib/shortAnswers.ts), a second chart if any (slot "after"), "Läs också" links (src/lib/related.ts), "Nästa" link.
 import { chapter, nextLink } from '../lib/chapters';
 import ChapterFacts from './ChapterFacts.astro';
+import ImageLink from './ImageLink.astro';
 import ShortAnswer from './ShortAnswer.astro';
 import { chapterShortAnswers } from '../lib/shortAnswers';
 import { relatedLinks } from '../lib/related';
@@ -14,9 +15,13 @@ interface Props {
   /** Page with the chart's numbers as a table and CSV file. */
   tableHref?: string;
   lang: Lang;
+  /** What the downloadable picture shows, for a chart with menus. */
+  imageDetail?: string;
+  /** The chapter has several charts and places its own image links, each next to its chart. */
+  ownImageLink?: boolean;
 }
 
-const { id, title, tableHref, lang } = Astro.props;
+const { id, title, tableHref, lang, imageDetail, ownImageLink = false } = Astro.props;
 const c = chapter(id);
 const next = nextLink(id, lang);
 const hasLegend = Astro.slots.has('legend');
@@ -31,8 +36,10 @@ const related = relatedLinks(id, lang);
   <h2 id={`${id}-h`}>{title}</h2>
   <div class="intro"><slot name="intro" /></div>
   {hasControls && <div class="controls"><slot name="controls" /></div>}
-  {hasLegend && <div class="legend"><slot name="legend" /></div>}
-  <slot />
+  <div class="picture" data-picture={id}>
+    {hasLegend && <div class="legend"><slot name="legend" /></div>}
+    <slot />
+  </div>
   {
     hasNote && (
       <div class="note">
@@ -42,7 +49,10 @@ const related = relatedLinks(id, lang);
     )
   }
   <p class="source"><slot name="source" /></p>
-  {tableHref && <a class="table-link" href={tableHref} hreflang={isLocal(lang) ? 'en' : undefined}>{tr(lang, 'Siffrorna i tabell och som CSV-fil', 'The figures as a table and CSV file', { da: 'Tallene som tabel og CSV-fil (på engelsk)', fi: 'Luvut taulukkona ja CSV-tiedostona (englanniksi)', nb: 'Tallene som tabell og CSV-fil (på engelsk)' })}</a>}
+  <div class="links">
+    {tableHref && <a class="table-link" href={tableHref} hreflang={isLocal(lang) ? 'en' : undefined}>{tr(lang, 'Siffrorna i tabell och som CSV-fil', 'The figures as a table and CSV file', { da: 'Tallene som tabel og CSV-fil (på engelsk)', fi: 'Luvut taulukkona ja CSV-tiedostona (englanniksi)', nb: 'Tallene som tabell og CSV-fil (på engelsk)' })}</a>}
+    {!ownImageLink && <ImageLink id={id} lang={lang} detail={imageDetail} />}
+  </div>
   <ChapterFacts id={id} lang={lang} />
   {answers.length > 0 && <div class="answers">{answers.map((a) => <ShortAnswer item={a} lang={lang} />)}</div>}
   <slot name="after" />
@@ -123,12 +133,20 @@ const related = relatedLinks(id, lang);
   .source :global(a) {
     color: var(--text-muted);
   }
+  /* The wrapper only marks what the picture shows; the layout is the chapter's own. */
+  .picture {
+    display: contents;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: -12px;
+  }
   .table-link {
-    align-self: flex-start;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    margin-top: -12px;
     font-size: 13px;
   }
   .related {

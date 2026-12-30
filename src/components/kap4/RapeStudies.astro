@@ -1,6 +1,7 @@
 ---
 // Chapter 2.2 (kap4): main paired bars, then region of birth as a smaller chart.
 // The chart of prior convictions and social assistance was removed at the owner's request (November 2026).
+import ImageLink from '../ImageLink.astro';
 import BarChart from '../charts/BarChart.astro';
 import type { Kap4 } from '../../lib/chapters/kap4';
 import { tr, type BaseLang as Lang } from '../../lib/i18n';
@@ -21,9 +22,14 @@ const { kap4, lang } = Astro.props;
     <li><span class="mark bar-outline" aria-hidden="true"></span>{tr(lang, 'Matchad kontrollgrupp', 'Matched control group')}</li>
   </ul>
   <BarChart spec={kap4.main} />
+  <ImageLink id="kap4" lang={lang} />
 </div>
 
-<div class="chart-block part">
+<div
+  class="chart-block part"
+  data-picture="kap4-befolkning"
+  data-picture-title={tr(lang, 'Dömda för våldtäkt och hela befolkningen, 2000–2015', 'People convicted of rape and the whole population, 2000–2015')}
+>
   <h3 class="small-title">{tr(lang, 'Dömda och hela befolkningen, 2000–2015', 'Convicted and the whole population, 2000–2015')}</h3>
   <p class="small-sub">{tr(lang, 'Befolkningen gäller alla åldrar och båda könen.', 'The population covers all ages and both sexes.')}</p>
   <ul class="legend-list" aria-label={tr(lang, 'Förklaring', 'Key')}>
@@ -31,13 +37,19 @@ const { kap4, lang } = Astro.props;
     <li><span class="mark bar-outline" aria-hidden="true"></span>{tr(lang, 'Befolkningen', 'Population')}</li>
   </ul>
   <BarChart spec={kap4.population2015} />
+  <ImageLink id="kap4-befolkning" lang={lang} />
 </div>
 
 <div class="small-multiples">
-  <div class="chart-block">
+  <div
+    class="chart-block"
+    data-picture="kap4-region"
+    data-picture-title={tr(lang, 'Födelseregion bland utrikesfödda dömda för våldtäkt, 2000–2015', 'Birth region among people born abroad and convicted of rape, 2000–2015')}
+  >
     <h3 class="small-title">{tr(lang, 'Födelseregion bland de utrikesfödda dömda, 2000–2015', 'Birth region among the born-abroad convicted, 2000–2015')}</h3>
     <p class="small-sub">{tr(lang, 'Andel av de 1 451 utrikesfödda dömda.', 'Share of the 1,451 born-abroad convicted.')}</p>
     <BarChart spec={kap4.region} staticWidth={520} />
+    <ImageLink id="kap4-region" lang={lang} />
   </div>
 </div>
 
