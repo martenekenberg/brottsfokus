@@ -30,6 +30,7 @@ Watch:
 
 ## Done
 
+- Danish crime index for 2025 (Indvandrere i Danmark 2026), 30 December 2026. The 2026 edition has no figures adjusted for work, education or income, so those stay for 2024.
 - Menu with the countries under "Andra länder", and links between the Swedish, Danish, Finnish and Norwegian pages, 30 December 2026 (owner's request).
 - "Vad förklarar skillnaderna?", 30 December 2026 (owner's go-ahead): figures before and after adjustment gathered on one page, in Swedish and English.
 - Chart pictures, 30 December 2026 (owner's go-ahead): a downloadable picture of every chart, a share image for each part page, and the pictures listed in the sitemap.

@@ -93,8 +93,8 @@ const terms = (lang: Lang) => [
     title: tr(lang, 'Kriminalitetsindex', 'Crime index'),
     text: tr(
       lang,
-      `Danmarks Statistiks mått i kapitel ${chapter('kap12').num}. Genomsnittet för alla män, eller alla kvinnor, 15–79 år är 100. Ett index på 245 betyder att gruppen lagfördes 2,45 gånger så ofta som genomsnittet. Justerat för ålder betyder att Danmarks Statistik räknar som om gruppen hade samma åldrar som befolkningen.`,
-      `Danmarks Statistik’s measure in chapter ${chapter('kap12').num}. The average for all men, or all women, aged 15–79 is 100. An index of 245 means the group was convicted 2.45 times as often as average. Adjusted for age means Danmarks Statistik calculates as if the group had the same ages as the population.`,
+      `Danmarks Statistiks mått i kapitel ${chapter('kap12').num}. Genomsnittet för alla män, eller alla kvinnor, 15–79 år är 100. Ett index på 250 betyder att gruppen lagfördes 2,5 gånger så ofta som genomsnittet. Justerat för ålder betyder att Danmarks Statistik räknar som om gruppen hade samma åldrar som befolkningen.`,
+      `Danmarks Statistik’s measure in chapter ${chapter('kap12').num}. The average for all men, or all women, aged 15–79 is 100. An index of 250 means the group was convicted 2.5 times as often as average. Adjusted for age means Danmarks Statistik calculates as if the group had the same ages as the population.`,
     ),
   },
   {
@@ -193,6 +193,10 @@ const sources = [
   {
     label: 'Danmarks Statistik, Statistikbanken, tabell FOLK1E (befolkningen efter herkomst och ålder)',
     url: 'https://www.statistikbanken.dk/FOLK1E',
+  },
+  {
+    label: 'Danmarks Statistik, Indvandrere i Danmark 2026',
+    url: 'https://www.dst.dk/da/Statistik/udgivelser/VisPub?cid=56719',
   },
   {
     label: 'Danmarks Statistik, Indvandrere i Danmark 2025',

@@ -1075,30 +1075,34 @@ function kap12(lang: Lang): TablePageContent {
   const n = (v: number) => formatNumber(v, 0, lang);
   const k = buildKap12(loadDkIndex());
   const tables = kap12Tables(k, lang);
-  const [adjMen, adjWomen, offMen, offWomen] = tables;
+  const [ageMen, ageWomen, offMen, offWomen, socialMen, socialWomen] = tables;
   const y = k.year;
+  const sy = k.socialYear;
   const i = (s: 'man' | 'kvinnor', a: Parameters<typeof indexAt>[3], o: Parameters<typeof indexAt>[4] = 'alle') => indexAt(k, s, 'eftk_ikkevest', a, o);
-  const pages = T(`tabell 6.5, 6.7 och 6.9 (s. ${pageOf(k, '6.5')}, ${pageOf(k, '6.7')} och ${pageOf(k, '6.9')})`, `tables 6.5, 6.7 and 6.9 (pp. ${pageOf(k, '6.5')}, ${pageOf(k, '6.7')} and ${pageOf(k, '6.9')})`);
+  const reports = T(
+    `Indvandrere i Danmark 2026, tabell 6.5 och 6.7 (s. ${pageOf(k, '6.5')} och ${pageOf(k, '6.7')}), och Indvandrere i Danmark 2025, tabell 6.5 och 6.7 (s. ${pageOf(k, '6.5', sy)} och ${pageOf(k, '6.7', sy)})`,
+    `Indvandrere i Danmark 2026, tables 6.5 and 6.7 (pp. ${pageOf(k, '6.5')} and ${pageOf(k, '6.7')}), and Indvandrere i Danmark 2025, tables 6.5 and 6.7 (pp. ${pageOf(k, '6.5', sy)} and ${pageOf(k, '6.7', sy)})`,
+  );
   return {
     chapterId: 'kap12',
     lang,
-    h1: T(`Kriminalitetsindex i Danmark efter ursprung, justerat för ålder och sociala förhållanden, ${y}`, `Crime index in Denmark by origin, adjusted for age and social factors, ${y}`),
-    shortTitle: T(`Danmarks kriminalitetsindex ${y}: tabell`, `Denmark’s crime index ${y}: table`),
+    h1: T(`Kriminalitetsindex i Danmark efter ursprung, justerat för ålder och sociala förhållanden, ${sy}–${y}`, `Crime index in Denmark by origin, adjusted for age and social factors, ${sy}–${y}`),
+    shortTitle: T(`Danmarks kriminalitetsindex ${sy}–${y}: tabell`, `Denmark’s crime index ${sy}–${y}: table`),
     description: T(
-      `Danmarks Statistiks kriminalitetsindex ${y} för män och kvinnor efter ursprung, utan justering och justerat för ålder, sysselsättning, familjens utbildning och familjens inkomst, och efter typ av brott. Tabell och CSV-fil.`,
-      `Danmarks Statistik’s crime index for ${y}, men and women by origin, unadjusted and adjusted for age, employment, family education and family income, and by type of offence. Table and CSV file.`,
+      `Danmarks Statistiks kriminalitetsindex ${y} för män och kvinnor efter ursprung, utan justering och justerat för ålder, och efter typ av brott. För ${sy} också justerat för sysselsättning, familjens utbildning och inkomst. Tabell och CSV-fil.`,
+      `Danmarks Statistik’s crime index for ${y}, men and women by origin, unadjusted and adjusted for age, and by type of offence. For ${sy} also adjusted for employment, family education and income. Table and CSV file.`,
     ),
     datasetDescription: T(
-      `Kriminalitetsindex för personer 15–79 år i Danmark ${y}, efter kön och Danmarks Statistiks grupper för ursprung. Genomsnittet för alla män respektive alla kvinnor är 100. Utan justering, justerat för ålder, och justerat för ålder tillsammans med egen sysselsättning, familjens utbildning eller familjens inkomst. Också efter typ av brott, justerat för ålder. Från Indvandrere i Danmark 2025, ${pages}.`,
-      `Crime index for people aged 15–79 in Denmark, ${y}, by sex and Danmarks Statistik’s origin groups. The average for all men and for all women is 100. Unadjusted, adjusted for age, and adjusted for age together with own employment status, family education or family income. Also by type of offence, adjusted for age. From Indvandrere i Danmark 2025, ${pages}.`,
+      `Kriminalitetsindex för personer 15–79 år i Danmark ${sy} och ${y}, efter kön och Danmarks Statistiks grupper för ursprung. Genomsnittet för alla män respektive alla kvinnor är 100. Utan justering och justerat för ålder, för ${sy} också för ålder tillsammans med egen sysselsättning, familjens utbildning eller familjens inkomst. För ${y} också efter typ av brott, justerat för ålder. Från ${reports}.`,
+      `Crime index for people aged 15–79 in Denmark, ${sy} and ${y}, by sex and Danmarks Statistik’s origin groups. The average for all men and for all women is 100. Unadjusted and adjusted for age, for ${sy} also for age together with own employment status, family education or family income. For ${y} also by type of offence, adjusted for age. From ${reports}.`,
     ),
-    temporalCoverage: `${y}/${y}`,
+    temporalCoverage: `${sy}/${y}`,
     keywords: T(
       ['Danmark', 'kriminalitetsindex', 'åldersjusterat', 'invandrare', 'efterkommere', 'Danmarks Statistik'],
       ['Denmark', 'crime index', 'age-adjusted', 'immigrants', 'descendants', 'Danmarks Statistik'],
     ),
     variableMeasured: [...new Set(tables.flatMap((t) => t.columns).map((c) => c.label))],
-    sources: [SOURCES.dstIndv2025],
+    sources: [SOURCES.dstIndv2026, SOURCES.dstIndv2025],
     credit: 'Danmarks Statistik',
     terms: T(
       'Danmarks Statistik låter alla använda sina data fritt, också kommersiellt, om Danmarks Statistik anges som källa.',
@@ -1106,23 +1110,26 @@ function kap12(lang: Lang): TablePageContent {
     ),
     lead: T(
       `Med hänsyn till ålder hade män som är barn till invandrare från icke-västliga länder ett kriminalitetsindex på ${n(i('man', 'alder'))} år ${y}, där alla män är 100. Utan justering var det ${n(i('man', 'ingen'))}. ` +
-        `För kvinnor i samma grupp var det ${n(i('kvinnor', 'alder'))} med hänsyn till ålder. Källa: Danmarks Statistik, Indvandrere i Danmark 2025.`,
+        `För kvinnor i samma grupp var det ${n(i('kvinnor', 'alder'))} med hänsyn till ålder. Källa: Danmarks Statistik, Indvandrere i Danmark 2026.`,
       `Taking age into account, men who are descendants of immigrants from non-Western countries had a crime index of ${n(i('man', 'alder'))} in ${y}, where all men are 100. Unadjusted, it was ${n(i('man', 'ingen'))}. ` +
-        `For women in the same group it was ${n(i('kvinnor', 'alder'))} taking age into account. Source: Danmarks Statistik, Indvandrere i Danmark 2025.`,
+        `For women in the same group it was ${n(i('kvinnor', 'alder'))} taking age into account. Source: Danmarks Statistik, Indvandrere i Danmark 2026.`,
     ),
     note: T(
-      'Indexet räknar alla lagföringar under året, även trafikbrott och brott mot särskilda lagar, utom i tabellerna efter typ av brott. ' +
+      `Rapporten för ${y} justerar bara för ålder. Siffrorna som också tar hänsyn till sysselsättning, utbildning eller inkomst är för ${sy}, det senaste året de finns för. ` +
+        'Indexet räknar alla lagföringar under året, även trafikbrott och brott mot särskilda lagar, utom i tabellerna efter typ av brott. ' +
         'Varje justering görs tillsammans med ålder, en i taget. En justering visar hur mycket av skillnaden som hänger ihop med förhållandet, inte vad som orsakar den. ' +
         'Grupperna är Danmarks Statistiks och skiljer sig från Brås. Streck (–) betyder att Danmarks Statistik inte anger något värde, eftersom färre än tio personer i gruppen lagfördes. ' +
-        'Siffrorna är avlästa ur rapporten (PDF) och kontrollerade mot den: indexet justerat för ålder står i alla tre tabellerna och är detsamma i alla.',
-      'The index counts all convictions during the year, including traffic offences and offences against special laws, except in the tables by type of offence. ' +
+        'Siffrorna är avlästa ur rapporten (PDF) och kontrollerade mot den: indexet justerat för ålder står i flera tabeller i varje rapport och är detsamma i alla.',
+      `The report for ${y} adjusts for age only. The figures that also take employment, education or income into account are for ${sy}, the latest year they exist for. ` +
+        'The index counts all convictions during the year, including traffic offences and offences against special laws, except in the tables by type of offence. ' +
         'Each adjustment is made together with age, one at a time. An adjustment shows how much of the difference goes together with that factor, not what causes it. ' +
         'The groups are Danmarks Statistik’s and differ from Brå’s. A dash (–) means that Danmarks Statistik gives no value, because fewer than ten people in the group were convicted. ' +
-        'The figures were read from the report (PDF) and checked against it: the age-adjusted index appears in all three tables and is the same in each.',
+        'The figures were read from the report (PDF) and checked against it: the age-adjusted index appears in several tables in each report and is the same in all of them.',
     ),
     sections: [
-      { heading: T('Utan och med justering', 'Unadjusted and adjusted'), tables: [adjMen, adjWomen] },
-      { heading: T('Efter typ av brott, justerat för ålder', 'By type of offence, adjusted for age'), tables: [offMen, offWomen] },
+      { heading: T(`Utan justering och justerat för ålder, ${y}`, `Unadjusted and adjusted for age, ${y}`), tables: [ageMen, ageWomen] },
+      { heading: T(`Efter typ av brott, justerat för ålder, ${y}`, `By type of offence, adjusted for age, ${y}`), tables: [offMen, offWomen] },
+      { heading: T(`Justerat också för arbete, utbildning eller inkomst, ${sy}`, `Also adjusted for work, education or income, ${sy}`), tables: [socialMen, socialWomen] },
     ],
     csv: tablesToCsv(tables, lang),
     dataFiles: ['dst_kriminalitetsindeks.csv'],

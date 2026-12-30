@@ -53,12 +53,15 @@ export function buildExplain() {
     }
   }
   const dkRows = buildKap12(loadDkIndex());
-  const dk = (sex: DkSex, g: DkIndexGroup, a: DkAdjustment) => indexAt(dkRows, sex, g, a) / 100;
+  // Age alone is in the latest report. Work, education and income are only in the one before, for an earlier year.
+  const dkAge = (sex: DkSex, g: DkIndexGroup, a: 'ingen' | 'alder') => indexAt(dkRows, sex, g, a) / 100;
+  const dk = (sex: DkSex, g: DkIndexGroup, a: DkAdjustment) => indexAt(dkRows, sex, g, a, 'alle', dkRows.socialYear) / 100;
   const further = ['alder_socio', 'alder_utb', 'alder_ink'] as const;
   const dkFurther = (sex: DkSex, g: DkIndexGroup) => span(further.map((a) => dk(sex, g, a)));
   for (const s of ['man', 'kvinnor'] as const) check(dkFurther(s, 'eftk_ikkevest').min >= 2, 'Danish descendants at least twice the average');
   for (const g of ['eftk_ikkevest', 'indv_ikkevest'] as const) {
     check(dk('man', g, 'alder') < dk('man', g, 'ingen') && further.every((a) => dk('man', g, a) < dk('man', g, 'alder')), 'each Danish adjustment lowers the index for men');
+    check(dkAge('man', g, 'alder') < dkAge('man', g, 'ingen'), 'age lowers the Danish index for men in the latest year');
     check(dkFurther('man', g).min > 1, 'Danish men above the average with every adjustment');
   }
 
@@ -78,7 +81,7 @@ export function buildExplain() {
   const fiYoung = span((['18-20', '21-24', '25-29'] as const).map((a) => ageRatio(fi, 'man', a, 'utl_fodd_fi')));
   check(round(fiYoung.min, 1) > 1, 'Finland: men aged 18–29 above the comparison group');
 
-  return { regions, lower, above, before: span(regions.map((r) => r.before)), after: span(regions.map((r) => r.after)), bra2005, cohort, rr, dkYear: dkRows.year, dk, dkFurther, noPeriod: no.period, noRatio, fiYear, fiAll, fiYoung };
+  return { regions, lower, above, before: span(regions.map((r) => r.before)), after: span(regions.map((r) => r.after)), bra2005, cohort, rr, dkYear: dkRows.year, dkAge, dkSocialYear: dkRows.socialYear, dk, dkFurther, noPeriod: no.period, noRatio, fiYear, fiAll, fiYoung };
 }
 export type Explain = ReturnType<typeof buildExplain>;
 
@@ -126,10 +129,10 @@ export function overview(e: Explain, lang: Lang): { country: string; rows: Overv
     {
       country: L('Danmark', 'Denmark'),
       rows: (['eftk_ikkevest', 'indv_ikkevest'] as const).flatMap((g) => {
-        const base = { group: `${g === 'eftk_ikkevest' ? dkDesc : dkImm}, ${L('lagförda', 'convicted')} ${e.dkYear}`, compared: allMen, before: x(e.dk('man', g, 'ingen')), ...link('kap12') };
+        const base = (year: number) => ({ group: `${g === 'eftk_ikkevest' ? dkDesc : dkImm}, ${L('lagförda', 'convicted')} ${year}`, compared: allMen, ...link('kap12') });
         return [
-          { ...base, account: age, after: x(e.dk('man', g, 'alder')) },
-          { ...base, account: agePlus, after: range(e.dkFurther('man', g)) },
+          { ...base(e.dkYear), account: age, before: x(e.dkAge('man', g, 'ingen')), after: x(e.dkAge('man', g, 'alder')) },
+          { ...base(e.dkSocialYear), account: agePlus, before: x(e.dk('man', g, 'ingen')), after: range(e.dkFurther('man', g)) },
         ];
       }),
     },

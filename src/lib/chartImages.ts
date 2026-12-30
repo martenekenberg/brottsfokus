@@ -20,7 +20,7 @@ export const CHART_PICTURES: Record<string, string[]> = {
   kap8: ['kap8'],
   kap9: ['kap9', 'kap10-fore20', 'kap9-backman', 'kap9-laginkomst'],
   kap11: ['kap11', 'kap11-vald'],
-  kap12: ['kap12', 'kap12-kvinnor'],
+  kap12: ['kap12', 'kap12-kvinnor', 'kap12-social', 'kap12-socialkvinnor'],
   kap13: ['kap13'],
   kap14: ['kap14', 'kap14-kvinnor'],
   kap15: ['kap15', 'kap15-menn'],
@@ -40,6 +40,8 @@ const SUFFIX: Record<string, Record<BaseLang, string>> = {
   laginkomst: { sv: 'lag-inkomst', en: 'low-income' },
   vald: { sv: 'vald', en: 'violence' },
   kvinnor: { sv: 'kvinnor', en: 'women' },
+  social: { sv: 'sociala-forhallanden', en: 'social-factors' },
+  socialkvinnor: { sv: 'sociala-forhallanden-kvinnor', en: 'social-factors-women' },
   menn: { sv: 'unga-man', en: 'young-men' },
   norskfodte: { sv: 'norskfodda', en: 'norwegian-born' },
 };
