@@ -3,6 +3,7 @@
 // chapters. No new sources and no calculations of its own: see src/lib/explain.ts, which also checks every claim.
 import Base from '../layouts/Base.astro';
 import ChapterNav from './ChapterNav.astro';
+import CountryLinks from './CountryLinks.astro';
 import ExplainSection from './ExplainSection.astro';
 import Footer from './Footer.astro';
 import Legend, { type LegendItem } from './Legend.astro';
@@ -129,7 +130,7 @@ const jsonLd = [
 
 <Base title={`${metaTitle} · ${site.name}`} description={description} lang={lang} path={path} citations={citations} jsonLdNodes={jsonLd}>
   <div class="wrap">
-    <ChapterNav lang={lang} />
+    <ChapterNav current="explain" lang={lang} />
     <PageHead
       kicker={site.name}
       title={title}
@@ -344,6 +345,7 @@ const jsonLd = [
           <a href={`${methodPath[lang]}#begrepp-overrisk`}>{L('Vad överrisk betyder', 'What excess risk means')}</a>
         </p>
       </section>
+      <CountryLinks lang={lang} />
     </main>
     <Footer lang={lang} path={path} />
   </div>

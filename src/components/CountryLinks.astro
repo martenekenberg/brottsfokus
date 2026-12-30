@@ -1,0 +1,78 @@
+---
+// "Samma fråga i andra länder": links to the other countries' pages, at the end of a page (src/lib/countryLinks.ts).
+import { countryLinks } from '../lib/countryLinks';
+import { isLocal, tr, type Lang } from '../lib/i18n';
+import type { PartId } from '../lib/parts';
+
+interface Props {
+  /** The part being shown, whose own country is left out. */
+  current?: PartId;
+  lang: Lang;
+}
+const { current, lang } = Astro.props;
+const links = countryLinks(current ?? null, lang);
+---
+
+<nav class="countries" aria-labelledby="lander-h">
+  <h2 id="lander-h">
+    {
+      current
+        ? tr(lang, 'Samma fråga i andra länder', 'The same question in other countries', { da: 'Samme spørgsmål i andre lande', fi: 'Sama kysymys muissa maissa', nb: 'Samme spørsmål i andre land' })
+        : tr(lang, 'Siffrorna land för land', 'The figures country by country')
+    }
+  </h2>
+  <ul>
+    {links.map((l) => (
+      <li>
+        <a href={l.href} hreflang={isLocal(lang) ? 'en' : undefined}>{l.country}</a>{`: ${l.shows}`}
+      </li>
+    ))}
+  </ul>
+  <p>
+    {tr(lang, 'Länderna räknar på olika sätt, så jämför inte talen direkt med varandra.', 'The countries count in different ways, so do not compare the figures directly with each other.', {
+      da: 'Landene opgør tallene på forskellige måder, så sammenlign dem ikke direkte. Siderne er på engelsk.',
+      fi: 'Maat laskevat luvut eri tavoin, joten niitä ei pidä verrata suoraan toisiinsa. Sivut ovat englanniksi.',
+      nb: 'Landene teller på ulike måter, så tallene kan ikke sammenlignes direkte. Sidene er på engelsk.',
+    })}
+  </p>
+</nav>
+
+<style>
+  .countries {
+    padding: 40px 0;
+    border-top: 1px solid var(--ink);
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  a {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  p {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  @media (max-width: 640px) {
+    h2 {
+      font-size: 22px;
+    }
+  }
+</style>

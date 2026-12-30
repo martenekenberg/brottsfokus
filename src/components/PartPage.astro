@@ -5,6 +5,7 @@
 import Base from '../layouts/Base.astro';
 import ChapterNav from './ChapterNav.astro';
 import PageHead from './PageHead.astro';
+import CountryLinks from './CountryLinks.astro';
 import Footer from './Footer.astro';
 import Kap1 from './chapters/Kap1.astro';
 import Kap2 from './chapters/Kap2.astro';
@@ -21,6 +22,7 @@ import Kap13 from './chapters/Kap13.astro';
 import Kap14 from './chapters/Kap14.astro';
 import Kap15 from './chapters/Kap15.astro';
 import Kap16 from './chapters/Kap16.astro';
+import { COMPARABLE_PARTS } from '../lib/countryLinks';
 import { chapter } from '../lib/chapters';
 import { part, partHeading, parts, type PartId } from '../lib/parts';
 import { partCoverage, partDatasetIds, partMeta, partSourceUrls } from '../lib/partMeta';
@@ -111,6 +113,7 @@ const articleLd = {
           return <Component lang={lang} />;
         })
       }
+      {COMPARABLE_PARTS.includes(partId) && <CountryLinks current={partId} lang={lang} />}
     </main>
     <Footer lang={lang} path={path} />
   </div>

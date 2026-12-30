@@ -141,7 +141,7 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
 | Om sidan | `/om/` | `/en/about/` | Why the site exists, how data is chosen, who runs it (a private person who works with data analysis; no name, owner's decision November 2026), how the work is done (editorial points, including checks against the source when data changes), errors and corrections (with the dated "Rättelser" list), cookies and visitor statistics |
 
 1. **Masthead** (front page only): kicker "Offentlig statistik och forskning", date and sources line, h1 "Brottsfokus", intro paragraph, and a smaller line on where the figures come from with a link to `/data/`. Other pages have a smaller page header (`src/components/PageHead.astro`) with kicker, h1, intro, the page's chapters and a language link.
-2. **Menu** (`src/components/ChapterNav.astro`): thick top rule, thin bottom rule, links to the seven parts, Frågor (Q&A), Metod and Om sidan. One row on desktop, one horizontally scrollable row on mobile with a fade at the right edge while there is more to scroll. The current page is underlined. Sticky at the top while scrolling; on the front page a small site title slides in once the big headline has scrolled away, on other pages it always shows. Touch targets at least 44px.
+2. **Menu** (`src/components/ChapterNav.astro`): thick top rule, thin bottom rule, links to the four Swedish parts, "Andra länder" (a list that opens with Denmark, Finland and Norway), "Vad förklarar skillnaderna?", Frågor (Q&A), Metod and Om sidan (owner's request, December 2026). On phones the countries are listed one by one. The parts have shorter names here (`menu` in `parts.ts`), so the menu fits on one row on a computer. One row on desktop, one horizontally scrollable row on mobile with a fade at the right edge while there is more to scroll. The current page is underlined. Sticky at the top while scrolling; on the front page a small site title slides in once the big headline has scrolled away, on other pages it always shows. Touch targets at least 44px.
 3. **Key figures** (front page): three figures in a grid (2,5×, 3,2×, 22 %), each with a one-line explanation and its source.
 4. **Part cards** (front page): part number, part name, one sentence (owner approves the copy) and the part's chapters as links. The sentence leads with the gap, like the chapter headlines, and is also the part page's intro. Where it names a year or period, a chapter check stops the build when the data moves on (3.1, 2.2). Card copy approved by the owner, 20 November 2026.
 5. **Chapters**, one component each in `src/components/chapters/`, each with the same pattern (the first chart comes right after the intro, December 2026):
@@ -158,7 +158,8 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
    - second charts, if any (`src/components/SubChart.astro`)
    - "Läs också": related chapters with a short note on how they relate, and the Metod terms the chapter relies on (`src/lib/related.ts`; the chapter "Nästa" points to is left out). Every Metod term has an anchor `begrepp-<id>`; `tests/related.test.ts` checks the links
    - "Nästa: …" link to the next chapter, or at the end of a part to the next part
-6. **Footer**: site name, "Tabeller och CSV-filer" (link to `/data/`), a link to the same page in the other language, and "Till början ↑".
+6. **Links between countries** (`src/components/CountryLinks.astro`, `src/lib/countryLinks.ts`): parts 1, 2, 5, 6 and 7 end with links to the other countries' pages, and "Vad förklarar skillnaderna?" links to all of them (owner's request, December 2026). Add a new country there.
+7. **Footer**: site name, "Tabeller och CSV-filer" (link to `/data/`), a link to the same page in the other language, and "Till början ↑".
 
 Old links to the one-page site (`/#kap3`, `/#kap10`, `/#kap7-brott`, `/#metod`) are forwarded by a small script on the front page (`src/components/MainPage.astro`). Keep chapter ids stable. Copy that names a chapter number reads it with `chapter(id).num`, so it follows any renumbering.
 
@@ -191,7 +192,7 @@ Rendered by `src/components/ExplainPage.astro`; the figures and the checks of ev
 - Only figures already in the chapters. Nothing is adjusted on the site: each ratio is the source's own, or one rate divided by another in the same source.
 - Blue = before, orange = after, dashed line at 1 = the comparison group. Compare before and after for one group, never studies or countries with each other.
 - Never write that a factor "causes" or "explains" a difference in the text. Write that it goes together with it ("hänger ihop med"). The title is a reader's question, and the last section says what the figures cannot answer.
-- Not in the menu, which already wraps on desktop. Linked from the footer and "Läs också". Its charts have no downloadable picture yet.
+- In the menu, the footer and "Läs också". Its charts have no downloadable picture yet.
 
 ### Chart pictures
 

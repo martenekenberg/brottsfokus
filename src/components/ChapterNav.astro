@@ -1,16 +1,18 @@
 ---
-// Site menu: the parts, Frågor och svar, Metod and Om sidan. Sticks to the top of the screen while scrolling.
+// Site menu: the Swedish parts, the other countries, "Vad förklarar skillnaderna?", Frågor, Metod and Om sidan.
+// The countries share one item that opens a list. On phones, where the menu is a row that scrolls sideways, they
+// are listed one by one instead. Sticks to the top of the screen while scrolling.
 // On the front page, once the big headline has scrolled out of view, a small site title slides in
 // at the left, so the headline appears to shrink into the bar. On other pages the small title always
 // shows. The bar never changes height, so the page does not jump.
-import { aboutPath, faqPath, methodPath, partPath, parts, type PartId } from '../lib/parts';
+import { aboutPath, explainPath, faqPath, methodPath, partPath, parts, type PartId } from '../lib/parts';
 import { linkLang, localePath, pick, tr, type Lang } from '../lib/i18n';
 
 interface Props {
   /** True on the front page only. */
   home?: boolean;
   /** The page being shown, marked in the menu. */
-  current?: PartId | 'faq' | 'metod' | 'om';
+  current?: PartId | 'explain' | 'faq' | 'metod' | 'om';
   lang: Lang;
 }
 const { home = false, current, lang } = Astro.props;
@@ -18,8 +20,13 @@ const { home = false, current, lang } = Astro.props;
 // English pages, except the country's own part page.
 const base = linkLang(lang);
 const frontPage = localePath(base, '/');
-const items = [
-  ...parts.map((p) => ({ id: p.id as string, num: String(p.num), label: pick(p.title, lang), href: partPath(p, lang) })),
+const partItem = (p: (typeof parts)[number]) => ({ id: p.id as string, num: String(p.num), label: pick(p.menu ?? p.title, lang), href: partPath(p, lang) });
+const swedish = parts.filter((p) => !p.country).map(partItem);
+const countries = parts.filter((p) => p.country).map(partItem);
+const countriesLabel = tr(lang, 'Andra länder', 'Other countries', { da: 'Andre lande', fi: 'Muut maat', nb: 'Andre land' });
+const inCountries = countries.some((c) => c.id === current);
+const pages = [
+  { id: 'explain', num: '', label: tr(lang, 'Vad förklarar skillnaderna?', 'What explains the differences?', { da: 'Hvad forklarer forskellene?', fi: 'Mikä selittää erot?', nb: 'Hva forklarer forskjellene?' }), href: explainPath[base] },
   { id: 'faq', num: '', label: tr(lang, 'Frågor', 'Q&A', { da: 'Spørgsmål', fi: 'Kysymykset', nb: 'Spørsmål' }), href: faqPath[base] },
   { id: 'metod', num: '', label: tr(lang, 'Metod', 'Method', { da: 'Metode', fi: 'Menetelmä', nb: 'Metode' }), href: methodPath[base] },
   { id: 'om', num: '', label: tr(lang, 'Om sidan', 'About', { da: 'Om siden', fi: 'Tietoa sivustosta', nb: 'Om siden' }), href: aboutPath[base] },
@@ -37,12 +44,47 @@ const items = [
     }
     <ul>
       {
-        items.map((it) => (
+        swedish.map((it) => (
           <li>
             <a href={it.href} aria-current={it.id === current ? 'page' : undefined}>
-              {it.num && <span class="num">{it.num}</span>}
+              <span class="num">{it.num}</span>
               {it.label}
             </a>
+          </li>
+        ))
+      }
+      <li class="grouped">
+        <details data-menu-group>
+          <summary class:list={{ current: inCountries }}>
+            {countriesLabel}
+            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </summary>
+          <ul>
+            {countries.map((it) => (
+              <li>
+                <a href={it.href} aria-current={it.id === current ? 'page' : undefined}>
+                  <span class="num">{it.num}</span>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </li>
+      {
+        countries.map((it) => (
+          <li class="single">
+            <a href={it.href} aria-current={it.id === current ? 'page' : undefined}>
+              <span class="num">{it.num}</span>
+              {it.label}
+            </a>
+          </li>
+        ))
+      }
+      {
+        pages.map((it) => (
+          <li>
+            <a href={it.href} aria-current={it.id === current ? 'page' : undefined}>{it.label}</a>
           </li>
         ))
       }
@@ -58,11 +100,26 @@ const items = [
     const updateEnd = () => nav.classList.toggle('at-end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2);
     nav.addEventListener('scroll', updateEnd, { passive: true });
     window.addEventListener('resize', updateEnd);
-    const currentLink = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    const currentLink = [...nav.querySelectorAll<HTMLElement>('[aria-current="page"]')].find((a) => a.offsetParent !== null);
     if (currentLink && nav.scrollWidth > nav.clientWidth) {
       nav.scrollLeft = Math.max(0, currentLink.offsetLeft - 16);
     }
     updateEnd();
+  }
+  // The list of countries closes on Escape, on a click elsewhere and when the keyboard leaves it.
+  const group = nav?.querySelector<HTMLDetailsElement>('[data-menu-group]');
+  if (group) {
+    document.addEventListener('click', (e) => {
+      if (!group.contains(e.target as Node)) group.open = false;
+    });
+    group.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !group.contains(e.relatedTarget as Node)) group.open = false;
+    });
+    group.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !group.open) return;
+      group.open = false;
+      group.querySelector('summary')?.focus();
+    });
   }
   const headline = document.querySelector<HTMLElement>('.masthead h1');
   const mini = nav?.querySelector<HTMLAnchorElement>('.mini-title');
@@ -148,7 +205,6 @@ const items = [
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    /* Five parts and three pages fit on one row at full width. */
     gap: 0 18px;
     min-width: 0;
   }
@@ -174,7 +230,55 @@ const items = [
   ul a[aria-current='page'] {
     box-shadow: inset 0 -3px 0 var(--second);
   }
+  .single {
+    display: none;
+  }
+  details {
+    position: relative;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--focus);
+  }
+  summary.current {
+    box-shadow: inset 0 -3px 0 var(--second);
+  }
+  details[open] svg {
+    transform: rotate(180deg);
+  }
+  details ul {
+    position: absolute;
+    top: 100%;
+    left: -16px;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 4px 16px;
+    background: #ffffff;
+    border: 1px solid var(--ink);
+  }
+  details ul a {
+    width: 100%;
+  }
   @media (max-width: 640px) {
+    .grouped {
+      display: none;
+    }
+    .single {
+      display: block;
+    }
     /* One row that scrolls sideways; the small title is its first item. */
     .chapter-nav {
       overflow-x: auto;
