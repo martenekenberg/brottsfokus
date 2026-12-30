@@ -180,6 +180,9 @@ export const aboutPath: Record<BaseLang, string> = { sv: '/om/', en: '/en/about/
 /** "Frågor och svar": the short answers and common questions about the terms (item 7 of the SEO plan, November 2026). */
 export const faqPath: Record<BaseLang, string> = { sv: '/fragor-och-svar/', en: '/en/faq/' };
 
+/** "Vad förklarar skillnaderna?": figures before and after adjustment, gathered from the chapters (December 2026). */
+export const explainPath: Record<BaseLang, string> = { sv: '/vad-forklarar-skillnaderna/', en: '/en/what-explains-the-differences/' };
+
 export function part(id: PartId): PartInfo {
   const p = parts.find((x) => x.id === id);
   if (!p) throw new Error(`Unknown part ${id}`);
@@ -194,7 +197,7 @@ export function partOf(chapterId: string): PartInfo {
 }
 
 /** Every page with a Swedish and an English version, and its country-language version if any, for language links and the sitemap. */
-export const pagePairs: Text[] = [...parts.map((p) => p.path), faqPath, methodPath, aboutPath];
+export const pagePairs: Text[] = [...parts.map((p) => p.path), explainPath, faqPath, methodPath, aboutPath];
 
 /** The languages a part page exists in, in menu order. */
 export function partLangs(p: PartInfo): Lang[] {

@@ -30,6 +30,7 @@ Watch:
 
 ## Done
 
+- "Vad förklarar skillnaderna?", 30 December 2026 (owner's go-ahead): figures before and after adjustment gathered on one page, in Swedish and English.
 - Chart pictures, 30 December 2026 (owner's go-ahead): a downloadable picture of every chart, a share image for each part page, and the pictures listed in the sitemap.
 - Traffic fixes, 30 December 2026 (owner's go-ahead): part page headlines and front page titles say what the page is about; the sitemap and structured data use the date each page's content last changed; charts come before "Om uppgifterna" and "Kort svar". Search Console the same day: 25 pages indexed, 33 found but not yet crawled, 3 crawled but not indexed, 3 redirects.
 

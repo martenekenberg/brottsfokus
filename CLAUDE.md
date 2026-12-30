@@ -135,6 +135,7 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
 | 5. Danmark | `/danmark/` (+ `/da/danmark/`) | `/en/denmark/` | 5.1 Lagförda i Danmark, 5.2 Justerat för ålder och sociala förhållanden |
 | 6. Finland | `/finland/` (+ `/fi/suomi/`) | `/en/finland/` | 6.1 Misstänkta i Finland, 6.2 Efter ålder |
 | 7. Norge | `/norge/` (+ `/nb/norge/`) | `/en/norway/` | 7.1 Misstänkta i Norge, 7.2 Efter födelseland |
+| Vad förklarar skillnaderna? | `/vad-forklarar-skillnaderna/` | `/en/what-explains-the-differences/` | Every figure the sources give before and after taking age, sex, income, education or work into account, gathered from 1.2, 1.3, 2.1, 5.2, 6.2 and 7.1 (owner's go-ahead, December 2026). See below |
 | Frågor och svar | `/fragor-och-svar/` | `/en/faq/` | Questions on terms and sources (`src/lib/faq.ts`), then every chapter's short answer grouped by part with a link to its chapter. FAQPage markup |
 | Metod och begrepp | `/metod/` | `/en/method/` | Short definitions in a grid, and the "Källor" list |
 | Om sidan | `/om/` | `/en/about/` | Why the site exists, how data is chosen, who runs it (a private person who works with data analysis; no name, owner's decision November 2026), how the work is done (editorial points, including checks against the source when data changes), errors and corrections (with the dated "Rättelser" list), cookies and visitor statistics |
@@ -182,6 +183,15 @@ Added at the owner's request, 26 November 2026. A country part also has a page i
 - The language menu (`src/components/LanguageMenu.astro`) lists every language a page exists in, each in its own name, in the page header, the masthead and the footer. The front page cards link to the translations ("Læs på dansk", "Lue suomeksi", "Les på norsk"). `hreflang` links and the sitemap list all versions.
 - Danish number format: decimal comma, full stop as thousands separator (`1.234,5`). Finnish and Norwegian: as Swedish.
 - The Danish, Finnish and Norwegian copy is a first translation by Claude. A native speaker should read it before it is treated as final.
+
+### "Vad förklarar skillnaderna?"
+
+Rendered by `src/components/ExplainPage.astro`; the figures and the checks of every claim are in `src/lib/explain.ts`. Rules:
+
+- Only figures already in the chapters. Nothing is adjusted on the site: each ratio is the source's own, or one rate divided by another in the same source.
+- Blue = before, orange = after, dashed line at 1 = the comparison group. Compare before and after for one group, never studies or countries with each other.
+- Never write that a factor "causes" or "explains" a difference in the text. Write that it goes together with it ("hänger ihop med"). The title is a reader's question, and the last section says what the figures cannot answer.
+- Not in the menu, which already wraps on desktop. Linked from the footer and "Läs också". Its charts have no downloadable picture yet.
 
 ### Chart pictures
 
