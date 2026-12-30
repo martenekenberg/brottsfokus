@@ -6,10 +6,10 @@ export const site = {
   // Earlier name of the site, kept so search engines can connect the two.
   formerName: 'Brott och bakgrund',
   url: 'https://brottsfokus.xyz/',
-  // Titles and descriptions per language. The name stays the same in both.
+  // Front page title and description per language, as shown in search results. The name stays the same in both.
   title: {
-    sv: 'Brottsfokus: statistik om brott, födelseland och medborgarskap',
-    en: 'Brottsfokus: crime, country of birth and citizenship statistics for Sweden',
+    sv: 'Invandring och brott i Sverige: officiell statistik · Brottsfokus',
+    en: 'Immigration and crime in Sweden: official statistics · Brottsfokus',
   } as Record<BaseLang, string>,
   description: {
     sv: 'Officiell statistik och forskning om misstänkta, dömda, intagna och brottsoffer i Sverige efter födelseland, föräldrarnas födelseland och medborgarskap, jämfört med befolkningen.',

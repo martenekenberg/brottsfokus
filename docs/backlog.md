@@ -30,6 +30,8 @@ Watch:
 
 ## Done
 
+- Traffic fixes, 30 December 2026 (owner's go-ahead): part page headlines and front page titles say what the page is about; the sitemap and structured data use the date each page's content last changed; charts come before "Om uppgifterna" and "Kort svar". Search Console the same day: 25 pages indexed, 33 found but not yet crawled, 3 crawled but not indexed, 3 redirects.
+
 - Table pages 2.1: temporalCoverage now gives the years the convictions fall in, 20 November 2026. Brå 2025:21: 1973/2023 (was 1958/2023, which mixed a birth year and a conviction year). Bäckman et al.: 1981/2017 (was 1990/2017, the years the birth groups turned 24). Both computed from the data.
 
 - Chapter summaries, 20 November 2026 (owner approved the copy): 1.1 and 1.3 got a sentence with the key numbers, years and source, with build checks. The other chapters already had them in "Kort svar" and "Om uppgifterna".

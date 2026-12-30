@@ -5,7 +5,7 @@
 // A part about another country also has a page in that country's language (`path.da`, `path.fi`), and
 // every text shown on it has a translation in that language. The part titles have Danish and Finnish names
 // too, because the menu on those pages lists every part.
-import { ALL_LANGS, isLocal, type BaseLang, type Lang, type Text } from './i18n';
+import { ALL_LANGS, isLocal, pick, type BaseLang, type Lang, type Text } from './i18n';
 
 export type PartId = 'misstankta' | 'lagforda' | 'fangelse' | 'brottsoffer' | 'danmark' | 'finland' | 'norge';
 
@@ -120,7 +120,7 @@ export const parts: PartInfo[] = [
     },
     chapters: ['kap11', 'kap12'],
     meta: {
-      title: { sv: 'Brott och ursprung i Danmark, {period}', en: 'Crime and origin in Denmark, {period}', da: 'Kriminalitet og herkomst i Danmark, {period}' },
+      title: { sv: 'Brott och ursprung i Danmark, {period}', en: 'Crime in Denmark by origin, {period}', da: 'Kriminalitet og herkomst i Danmark, {period}' },
       description: {
         sv: 'Hur vanligt det är att lagföras för brott i Danmark efter ursprung, {period}: invandrare och barn till invandrare från västliga och icke-västliga länder, jämfört med befolkningen, också med hänsyn till ålder, inkomst och utbildning. Siffror från Danmarks Statistik, med källor och tabeller.',
         en: 'How common it is to be convicted of crime in Denmark by origin, {period}: immigrants and descendants from Western and non-Western countries, compared with the population, also taking age, income and education into account. Figures from Danmarks Statistik, with sources and tables.',
@@ -142,7 +142,7 @@ export const parts: PartInfo[] = [
     },
     chapters: ['kap13', 'kap14'],
     meta: {
-      title: { sv: 'Brott och bakgrund i Finland, {period}', en: 'Crime and origin in Finland, {period}', fi: 'Rikollisuus ja syntyperä Suomessa, {period}' },
+      title: { sv: 'Brott och bakgrund i Finland, {period}', en: 'Crime in Finland by origin, {period}', fi: 'Rikollisuus ja syntyperä Suomessa, {period}' },
       description: {
         sv: 'Hur vanligt det är att misstänkas för brott i Finland efter bakgrund, {period}: personer med utländsk och finländsk bakgrund, födda i Finland och utomlands, jämfört med befolkningen och efter ålder. Siffror från Statistikcentralen, med källor och tabeller.',
         en: 'How common it is to be suspected of crime in Finland by origin, {period}: people with a foreign and a Finnish background, born in Finland and abroad, compared with the population and by age. Figures from Statistics Finland, with sources and tables.',
@@ -164,7 +164,7 @@ export const parts: PartInfo[] = [
     },
     chapters: ['kap15', 'kap16'],
     meta: {
-      title: { sv: 'Brott och invandringsbakgrund i Norge, {period}', en: 'Crime and immigrant background in Norway, {period}', nb: 'Lovbrudd og innvandringsbakgrunn i Norge, {period}' },
+      title: { sv: 'Brott och invandringsbakgrund i Norge, {period}', en: 'Crime in Norway by immigrant background, {period}', nb: 'Lovbrudd og innvandringsbakgrunn i Norge, {period}' },
       description: {
         sv: 'Hur vanligt det är att misstänkas (siktas) för brott i Norge efter invandringsbakgrund och landbakgrund, {period}, jämfört med övriga befolkningen, också för män 15–24 år. Siffror från SSB, med källor och tabeller.',
         en: 'How common it is to be charged with an offence in Norway by immigrant background and country background, {period}, compared with the rest of the population, also for men aged 15–24. Figures from Statistics Norway, with sources and tables.',
@@ -207,6 +207,14 @@ export function partPath(p: PartInfo, lang: Lang): string {
   if (own !== undefined) return own;
   if (!isLocal(lang)) throw new Error(`Part ${p.id} has no ${lang} page`);
   return p.path.en;
+}
+
+/**
+ * The part page's headline: the search title without its period, so the page says what it is about ("Crime in
+ * Denmark by origin", not "Denmark"). The menu, the front page cards and the links keep the short part name.
+ */
+export function partHeading(p: PartInfo, lang: Lang): string {
+  return pick(p.meta.title, lang).replace(/, \{period\}$/, '');
 }
 
 /** The parts that have a page in a country language, for the static paths of /da/, /fi/ and /nb/. */
