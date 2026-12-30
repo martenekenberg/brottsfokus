@@ -3,6 +3,7 @@
 // Loads its own data and stops the build if its headline no longer matches the data.
 import Chapter from '../Chapter.astro';
 import Legend from '../Legend.astro';
+import ImageLink from '../ImageLink.astro';
 import LineChart from '../charts/LineChart.astro';
 import { tr, type BaseLang as Lang } from '../../lib/i18n';
 import { loadPopulation, loadPrison } from '../../lib/data';
@@ -169,6 +170,7 @@ const prisonSources = kap3.sources;
 
 <Chapter
   id="kap3"
+  ownImageLink
   lang={lang}
   tableHref={tablePage('kap3', lang).path}
   title={L(
@@ -191,7 +193,12 @@ const prisonSources = kap3.sources;
     ]}
   />
   <LineChart spec={prisonSpec} />
-  <div class="chart-block sex-chart">
+  <ImageLink id="kap3" lang={lang} />
+  <div
+    class="chart-block sex-chart"
+    data-picture="kap3-kon"
+    data-picture-title={L('Andel utan svenskt medborgarskap bland nyintagna män och kvinnor', 'Share without Swedish citizenship among new prisoners, men and women')}
+  >
     <p class="chart-heading">{L('Nyintagna män och kvinnor', 'New prisoners, men and women')}</p>
     <Legend
       items={[
@@ -201,6 +208,7 @@ const prisonSources = kap3.sources;
       ]}
     />
     <LineChart spec={sexSpec} />
+    <ImageLink id="kap3-kon" lang={lang} />
   </div>
   <Fragment slot="note">
     {L(

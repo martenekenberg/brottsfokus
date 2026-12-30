@@ -1,0 +1,27 @@
+---
+// "Ladda ner bild": the chart as a picture with headline, source, years and web address (src/lib/chartImages.ts).
+import { chartImagePath, downloadLabel } from '../lib/chartImages';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  /** The picture's id, the same as `data-picture` on the element that holds the chart. */
+  id: string;
+  lang: Lang;
+  /** What the picture shows, for a chart with menus: the picture always has the first view. */
+  detail?: string;
+}
+const { id, lang, detail } = Astro.props;
+const href = chartImagePath(id, lang);
+---
+
+<a class="image-link" data-image-id={id} href={href} download={`brottsfokus-${href.split('/').at(-1)}`}>{downloadLabel(lang)}{detail && ` (${detail})`}</a>
+
+<style>
+  .image-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+</style>

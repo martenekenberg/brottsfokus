@@ -1,6 +1,7 @@
 ---
 // Chapter 5: excess risk as two small multiples, then share of suspects vs share of
 // population, then crime types as grouped bars.
+import ImageLink from '../ImageLink.astro';
 import BarChart from '../charts/BarChart.astro';
 import type { Kap5 } from '../../lib/chapters/kap5';
 import { tr, type BaseLang as Lang } from '../../lib/i18n';
@@ -23,17 +24,19 @@ const { kap5, lang } = Astro.props;
     <BarChart spec={kap5.riskSwedishBorn} staticWidth={520} />
   </div>
 </div>
+<ImageLink id="kap5" lang={lang} />
 
-<div class="chart-block part">
+<div class="chart-block part" data-picture="kap5-andelar">
   <h3 class="small-title">{tr(lang, 'Andel av de misstänkta och andel av befolkningen, 1997–2001', 'Share of suspects and share of population, 1997–2001')}</h3>
   <ul class="legend-list" aria-label={tr(lang, 'Förklaring', 'Key')}>
     <li><span class="mark bar-swatch" style="background:#1D4E89" aria-hidden="true"></span>{tr(lang, 'Andel av alla misstänkta', 'Share of all suspects')}</li>
     <li><span class="mark bar-swatch outline" aria-hidden="true"></span>{tr(lang, 'Andel av befolkningen', 'Share of population')}</li>
   </ul>
   <BarChart spec={kap5.shares} />
+  <ImageLink id="kap5-andelar" lang={lang} />
 </div>
 
-<div class="chart-block part">
+<div class="chart-block part" data-picture="kap5-brott">
   <h3 class="small-title">{tr(lang, 'Andel misstänkta efter brottstyp, 1997–2001', 'Share of suspects by crime type, 1997–2001')}</h3>
   <p class="small-sub">{tr(lang, 'Andel av varje grupp som misstänktes minst en gång under perioden.', 'Share of each group that was suspected at least once in the period.')}</p>
   <ul class="legend-list" aria-label={tr(lang, 'Förklaring', 'Key')}>
@@ -44,6 +47,7 @@ const { kap5, lang } = Astro.props;
     <li><span class="mark bar-swatch outline" aria-hidden="true"></span>{tr(lang, 'Inrikesfödda med två inrikesfödda föräldrar', 'Born in Sweden, two Swedish-born parents')}</li>
   </ul>
   <BarChart spec={kap5.crimes} />
+  <ImageLink id="kap5-brott" lang={lang} />
 </div>
 
 <style>

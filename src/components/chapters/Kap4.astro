@@ -34,6 +34,7 @@ const kap4ControlsPct = formatNumber(kap4.utrControls, 0, lang);
 
 <Chapter
   id="kap4"
+  ownImageLink
   lang={lang}
   tableHref={tablePage('kap4', lang).path}
   title={L(
@@ -50,8 +51,19 @@ const kap4ControlsPct = formatNumber(kap4.utrControls, 0, lang);
   <RapeStudies kap4={kap4} lang={lang} />
   <Fragment slot="note">
     {L(
-      `Studierna gäller dömda, inte alla som begår våldtäkt. De dömda är nästan bara män (${n1(kap4.menPct)} procent), 15–60 år, medan befolkningens andel gäller alla åldrar och båda könen. Med hänsyn till bland annat socioekonomi och tidigare brottslighet minskade sambandet, men det fanns kvar. Det översta stapelparet är alla utom inrikesfödda med två inrikesfödda föräldrar (${n1(kap4.sv2Convicted)} procent av de dömda, ${n1(kap4.sv2Controls)} procent av kontrollgruppen). Den första studien anmäldes till Överklagandenämnden för etikprövning.`,
-      `The studies cover people who were convicted, not everyone who commits rape. The convicted are almost all men (${n1(kap4.menPct)}%), aged 15–60, while the population share covers all ages and both sexes. Taking socioeconomic factors and earlier crime into account, among other things, weakened the link, but it remained. The top pair of bars is everyone except people born in Sweden with two Swedish-born parents (${n1(kap4.sv2Convicted)}% of the convicted, ${n1(kap4.sv2Controls)}% of the control group). The first study was reported to the Swedish appeals board for ethical review (Överklagandenämnden för etikprövning).`,
+      `Studierna gäller dömda, inte alla som begår våldtäkt. De dömda är nästan bara män (${n1(kap4.menPct)} procent), 15–60 år, medan befolkningens andel gäller alla åldrar och båda könen. Med hänsyn till bland annat socioekonomi och tidigare brottslighet minskade sambandet, men det fanns kvar.`,
+      `The studies cover people who were convicted, not everyone who commits rape. The convicted are almost all men (${n1(kap4.menPct)}%), aged 15–60, while the population share covers all ages and both sexes. Taking socioeconomic factors and earlier crime into account, among other things, weakened the link, but it remained.`,
+    )}
+    {' '}
+    <span data-picture-only="kap4">
+      {L(
+        `Det översta stapelparet är alla utom inrikesfödda med två inrikesfödda föräldrar (${n1(kap4.sv2Convicted)} procent av de dömda, ${n1(kap4.sv2Controls)} procent av kontrollgruppen).`,
+        `The top pair of bars is everyone except people born in Sweden with two Swedish-born parents (${n1(kap4.sv2Convicted)}% of the convicted, ${n1(kap4.sv2Controls)}% of the control group).`,
+      )}
+    </span>{' '}
+    {L(
+      'Den första studien anmäldes till Överklagandenämnden för etikprövning.',
+      'The first study was reported to the Swedish appeals board for ethical review (Överklagandenämnden för etikprövning).',
     )}
   </Fragment>
   <Fragment slot="source">

@@ -4,7 +4,8 @@ import { tablePage, tablePages, tablesIndexPath } from '../lib/dataPages';
 import { dataDate } from '../lib/dataDates';
 import { tablePageContent } from '../lib/tablePageContent';
 import { ALL_LANGS, HTML_LANG, localePath, type Lang, type Text } from '../lib/i18n';
-import { pagePairs } from '../lib/parts';
+import { pagePairs, parts } from '../lib/parts';
+import { partChartImages } from '../lib/chartImages';
 
 interface Entry {
   /** The page in each language it exists in: Swedish and English, and a country language for some part pages. */
@@ -32,6 +33,12 @@ export function GET() {
     }),
   ];
 
+  // The chart pictures on a part page, so image search can find them.
+  const images = (path: string, lang: Lang) => {
+    const p = parts.find((x) => x.path[lang] === path);
+    return p ? partChartImages(p.id, lang).map((i) => `\n    <image:image><image:loc>${absoluteUrl(i)}</image:loc></image:image>`).join('') : '';
+  };
+
   const urls = entries
     .map(({ paths, date }) => {
       const langs = ALL_LANGS.filter((l): l is Lang => paths[l] !== undefined);
@@ -41,14 +48,14 @@ export function GET() {
       return langs
         .map(
           (lang) =>
-            `  <url>\n    <loc>${absoluteUrl(paths[lang] as string)}</loc>\n    <lastmod>${typeof date === 'string' ? date : date(paths[lang] as string)}</lastmod>\n${links}\n  </url>`,
+            `  <url>\n    <loc>${absoluteUrl(paths[lang] as string)}</loc>\n    <lastmod>${typeof date === 'string' ? date : date(paths[lang] as string)}</lastmod>\n${links}${images(paths[lang] as string, lang)}\n  </url>`,
         )
         .join('\n');
     })
     .join('\n');
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
 `;

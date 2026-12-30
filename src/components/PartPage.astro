@@ -26,6 +26,7 @@ import { part, partHeading, parts, type PartId } from '../lib/parts';
 import { partCoverage, partDatasetIds, partMeta, partSourceUrls } from '../lib/partMeta';
 import { site, absoluteUrl } from '../lib/site';
 import { pageDate } from '../lib/pageDates';
+import { partShareImage, SHARE_CHAPTER, shareCaption } from '../lib/chartImages';
 import { IN_LANGUAGE, isLocal, linkLang, localePath, pick, tr, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -73,7 +74,7 @@ const articleLd = {
   author: { '@id': `${site.url}#publisher` },
   publisher: { '@id': `${site.url}#publisher` },
   dateModified: pageDate(path),
-  image: site.shareImage[linkLang(lang)],
+  image: absoluteUrl(partShareImage(partId, lang)),
   temporalCoverage: `${coverage.first}/${coverage.last}`,
   spatialCoverage: { '@type': 'Place', name: p.country ? pick(p.country, lang) : tr(lang, 'Sverige', 'Sweden') },
   // A translated country page says which page it was translated from.
@@ -89,6 +90,7 @@ const articleLd = {
   lang={lang}
   path={path}
   citations={citations}
+  shareImage={{ url: absoluteUrl(partShareImage(partId, lang)), alt: `${meta.title} · ${site.name}` }}
   jsonLdNodes={[breadcrumbLd, articleLd]}
 >
   <div class="wrap">
@@ -101,7 +103,7 @@ const articleLd = {
       path={path}
       lang={lang}
     />
-    <main>
+    <main data-share-chapter={SHARE_CHAPTER[partId]} data-share-caption={shareCaption(partId, lang)}>
       {
         p.chapters.map((id) => {
           const Component = COMPONENTS[id];

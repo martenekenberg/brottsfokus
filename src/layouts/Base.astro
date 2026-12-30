@@ -23,6 +23,8 @@ interface Props {
   updated?: string;
   /** Plain-text copy of this page, announced to tools that look for one. */
   markdownPath?: string;
+  /** Image shown when the page is shared, 1200 × 630. Defaults to the site's general one. */
+  shareImage?: { url: string; alt: string };
 }
 
 const mainCitations = [
@@ -33,7 +35,7 @@ const mainCitations = [
   'https://www.scb.se/hitta-statistik/sverige-i-siffror/manniskorna-i-sverige/utlandska-medborgare-i-sverige/',
 ];
 
-const { title, description, lang, path = localePath(linkLang(lang), '/'), citations = mainCitations, jsonLdNodes = [], updated = pageDate(path), markdownPath } = Astro.props;
+const { title, description, lang, path = localePath(linkLang(lang), '/'), citations = mainCitations, jsonLdNodes = [], updated = pageDate(path), markdownPath, shareImage: ownImage } = Astro.props;
 const pageUrl = absoluteUrl(path);
 // The page in every language it exists in (Swedish and English, and a country language for some part pages),
 // and the Swedish version for search engines that choose by default.
@@ -41,7 +43,7 @@ const versions = pageVersions(path, lang).map((v) => ({ ...v, url: absoluteUrl(v
 const swedishUrl = versions.find((v) => v.lang === 'sv')?.url ?? pageUrl;
 const otherVersions = versions.filter((v) => v.lang !== lang);
 // The country pages share the English image: it has no text in their language.
-const shareImage = site.shareImage[linkLang(lang)];
+const shareImage = ownImage?.url ?? site.shareImage[linkLang(lang)];
 const siteName = site.name;
 
 // Structured data. Describes only what the page shows: who publishes it, when it
@@ -106,7 +108,7 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content={tr(lang, `${siteName}: officiell statistik om brott och bakgrund`, `${siteName}: official statistics on crime and background`, {
+      content={ownImage?.alt ?? tr(lang, `${siteName}: officiell statistik om brott och bakgrund`, `${siteName}: official statistics on crime and background`, {
         da: `${siteName}: officiel statistik om kriminalitet og baggrund`,
         fi: `${siteName}: virallisia tilastoja rikollisuudesta ja taustasta`,
         nb: `${siteName}: offentlig statistikk om lovbrudd og bakgrunn`,

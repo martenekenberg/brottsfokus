@@ -9,71 +9,71 @@
   },
   "/misstankta/": {
     "date": "2026-12-30",
-    "sha256": "aa8ff3da1b64640a56041e63eca8786cb8406fb511b3d350f03bbb8cb3a4cf84"
+    "sha256": "d151d78a3aa76cd8a09908bf6c466748b8d078a0505a41b70ab0d047c7b6e99e"
   },
   "/en/suspects/": {
     "date": "2026-12-30",
-    "sha256": "26956fc3d95d2ef9b1456083b0fcf3e5cc3dfe900952ac09fc40e87c2f4a57e8"
+    "sha256": "9543551d8742c1133058322f3aaabdad2705e67b85da8012571987816df46f3d"
   },
   "/lagforda-och-domda/": {
     "date": "2026-12-30",
-    "sha256": "c22e6ed8b4c82adfd499bcc159f988bc98d15269af1431a2fb7761493bc056ae"
+    "sha256": "d9cf57a5e58049bceeb0d8b643c36d4583b589395474f784a09d81dc9b6ef9ce"
   },
   "/en/convictions/": {
     "date": "2026-12-30",
-    "sha256": "2e21d4338914ee906b0ac2628ce9e26b22e9b37817c154bdec8f7e18ed6db99e"
+    "sha256": "64b95b06523e5d3e49f3e340b380cece2a85880e1c7ae1ab459a079b8480bc6b"
   },
   "/fangelse-och-utvisning/": {
     "date": "2026-12-30",
-    "sha256": "dd439b59ae296ff2a4b0414207c21eb1952601a8b3442e85f996e98388e6115f"
+    "sha256": "e1c5ac44b9b5dc60494a55738059b5b5b7cb9d504dacf5d308bcfcbbd27ed96c"
   },
   "/en/prison-and-deportation/": {
     "date": "2026-12-30",
-    "sha256": "84348ab58b76ae50fdcf640d34593368bad8ab7c2d43daa519bf1fec3a4fa75b"
+    "sha256": "0758d9fdcde7b2bdae32e468d9f41aa572bad790c10af3158f85ea54c7de8101"
   },
   "/brottsoffer/": {
     "date": "2026-12-30",
-    "sha256": "474619c158b79fea0643e4da4b1410eb3299cca7160cc6d41cd55e82793a71b5"
+    "sha256": "0dbc8cccae90a9d1f0e80067d07b418c8766b6140ceb89264f60e90914c7d15a"
   },
   "/en/victims/": {
     "date": "2026-12-30",
-    "sha256": "ad0fe692b6e29aaa6b982370066ea6786c723bf31627eb98ecbe498066b6a31d"
+    "sha256": "0d42266c97f93e36530b9ae8cde7a8d43005a655ce248be978e7de828ad8aa8f"
   },
   "/danmark/": {
     "date": "2026-12-30",
-    "sha256": "01d8ee157e50a70396c31cc853f3a00be40c2908cd06313583345a789152dc83"
+    "sha256": "8f7dd522174a2c9536b6a2e7d955ff887e52557a5e7abdd39d50ba7f4162cb89"
   },
   "/en/denmark/": {
     "date": "2026-12-30",
-    "sha256": "28a10fdcca54524761cce7fbfb2deef6dc2b5dff1132f0baababa87de1823c04"
+    "sha256": "d09124c36aedd6028fb43ca39aeee1779c043d83c6ea9fddde4441ab00d98b7e"
   },
   "/da/danmark/": {
     "date": "2026-12-30",
-    "sha256": "f21264f2b5acee019638e7bead0a1264206a905958497a2c83939960296e7ab2"
+    "sha256": "f51391a5570ff2db800bf585c13a7e1ad07ac173d4d47e635ceb4a66eb62281a"
   },
   "/finland/": {
     "date": "2026-12-30",
-    "sha256": "c08075afb60fff86c2db967596bb078179a19219288691fb9a9bc954539988de"
+    "sha256": "0566f06e77d1377e37b3afae61b3fa428c1933f482b50fcc4333ae8d38642727"
   },
   "/en/finland/": {
     "date": "2026-12-30",
-    "sha256": "491d3452284882819e9aa21265282ebbd3c3e8e03ed263b8b3a3c0345a83b18e"
+    "sha256": "3858b00fa234726d95e94e575651b56eafdff65de79d334dfdec4473811842ea"
   },
   "/fi/suomi/": {
     "date": "2026-12-30",
-    "sha256": "93f6bb30915dcc51d90e3e41c6841a63ec91561f29cd64bb926d52ccd9bbf0f6"
+    "sha256": "afa01c236753b229c22c15b24a25cb894e9d5a6bed46fd7afeeecc485e5dcb11"
   },
   "/norge/": {
     "date": "2026-12-30",
-    "sha256": "c3185b45e58b75bc9e10df4d1d0ad6c2df39f659e0e37a6aa4392d6018147a29"
+    "sha256": "08587174d60dc7955b17aa1d466c75e32492cc20cdb5b0ccf5c8dbccb26028f6"
   },
   "/en/norway/": {
     "date": "2026-12-30",
-    "sha256": "c6f78568402cd2fad3af1a882d4053fc37b2c747cb80abe4f3ff977f80159d7f"
+    "sha256": "5b6db01bcb3c567d105f7ef395c93c0622a1c28d66905b70ca4cb29baaf25ae4"
   },
   "/nb/norge/": {
     "date": "2026-12-30",
-    "sha256": "98da990c5ba954ed8897ab2b2d0eca5ed7a7e6726fb2e0fedc76f9dd3e4a4325"
+    "sha256": "a11484c40eb4d7c010e6437db56743925c87c531262035a52ff67b6f1e4fa6f2"
   },
   "/fragor-och-svar/": {
     "date": "2026-11-26",

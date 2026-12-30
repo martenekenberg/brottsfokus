@@ -10,6 +10,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "sifferkontroll": "node --import tsx scripts/sifferkontroll.ts && python3 scripts/sifferkontroll_xlsx.py",
     "datadates": "node --import tsx scripts/datadates.ts",
+    "chartimages": "CHART_IMAGES=write astro build && node scripts/chart-images.cjs",
     "pagedates": "astro build && node --import tsx scripts/pagedates.ts"
   },
   "dependencies": {
