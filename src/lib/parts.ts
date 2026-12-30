@@ -15,6 +15,8 @@ export interface PartInfo {
   /** The page in each language it exists in: always Swedish and English, and the country's language for a country part. */
   path: Text;
   title: Text;
+  /** A shorter name for the site menu, so the menu fits on one row on a computer. The title is used where this is left out. */
+  menu?: Text;
   /**
    * One sentence on the front page card and under the part's headline. Rewritten to lead with the gap, like the chapter
    * headlines (owner's request, approved 20 November 2026). Each claim rests on a chapter headline check, so the build stops if the
@@ -38,6 +40,7 @@ export const parts: PartInfo[] = [
     num: 1,
     path: { sv: '/misstankta/', en: '/en/suspects/' },
     title: { sv: 'Misstänkta för brott', en: 'Suspected of crime', da: 'Mistænkt for kriminalitet', fi: 'Rikoksesta epäillyt', nb: 'Mistenkt for lovbrudd' },
+    menu: { sv: 'Misstänkta', en: 'Suspects', da: 'Mistænkte', fi: 'Epäillyt', nb: 'Mistenkte' },
     card: {
       sv: 'Utrikesfödda och barn till invandrare misstänktes oftare för brott, i Brås studier från 1985 till 2018.',
       en: 'People born abroad and children of immigrants were suspected of crime more often, in Brå’s studies from 1985 to 2018.',
@@ -56,6 +59,7 @@ export const parts: PartInfo[] = [
     num: 2,
     path: { sv: '/lagforda-och-domda/', en: '/en/convictions/' },
     title: { sv: 'Lagförda och dömda', en: 'Convicted', da: 'Dømte', fi: 'Tuomitut', nb: 'Domfelte' },
+    menu: { sv: 'Lagförda', en: 'Convicted', da: 'Dømte', fi: 'Tuomitut', nb: 'Domfelte' },
     card: {
       sv: 'Utrikesfödda och barn till två invandrare lagfördes nästan dubbelt så ofta före 25 års ålder, och drygt hälften av de dömda för våldtäkt 2000–2020 var utrikesfödda.',
       en: 'People born abroad and children of two immigrants were convicted nearly twice as often before age 25, and just over half of those convicted of rape in 2000–2020 were born abroad.',
@@ -75,6 +79,7 @@ export const parts: PartInfo[] = [
     num: 3,
     path: { sv: '/fangelse-och-utvisning/', en: '/en/prison-and-deportation/' },
     title: { sv: 'Fängelse och utvisning', en: 'Prison and deportation', da: 'Fængsel og udvisning', fi: 'Vankila ja maasta karkottaminen', nb: 'Fengsel og utvisning' },
+    menu: { sv: 'Fängelse', en: 'Prison', da: 'Fængsel', fi: 'Vankila', nb: 'Fengsel' },
     card: {
       sv: 'Bland dem som togs in i fängelse 2025 var andelen utan svenskt medborgarskap nästan tre gånger så stor som i befolkningen. Under hälften av de utvisningsdömda hade utvisats.',
       en: 'Among people taken into prison in 2025, the share without Swedish citizenship was nearly three times that in the population. Less than half of those sentenced to deportation had been deported.',
@@ -93,6 +98,7 @@ export const parts: PartInfo[] = [
     num: 4,
     path: { sv: '/brottsoffer/', en: '/en/victims/' },
     title: { sv: 'Brottsoffer', en: 'Victims of crime', da: 'Ofre for kriminalitet', fi: 'Rikoksen uhrit', nb: 'Ofre for lovbrudd' },
+    menu: { sv: 'Brottsoffer', en: 'Victims', da: 'Ofre', fi: 'Uhrit', nb: 'Ofre' },
     card: {
       sv: 'Personer med utländsk bakgrund uppgav oftare att de utsatts för de flesta brott. Vid dödligt våld var deras andel av både offer och gärningspersoner mer än dubbelt så stor som i befolkningen.',
       en: 'People with a foreign background more often said they had been victims of most crimes. In homicides, their share of both victims and perpetrators was more than twice that of the population.',
