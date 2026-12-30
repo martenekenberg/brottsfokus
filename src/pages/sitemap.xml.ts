@@ -1,4 +1,5 @@
-import { absoluteUrl, site } from '../lib/site';
+import { absoluteUrl } from '../lib/site';
+import { pageDate } from '../lib/pageDates';
 import { tablePage, tablePages, tablesIndexPath } from '../lib/dataPages';
 import { dataDate } from '../lib/dataDates';
 import { tablePageContent } from '../lib/tablePageContent';
@@ -8,17 +9,18 @@ import { pagePairs } from '../lib/parts';
 interface Entry {
   /** The page in each language it exists in: Swedish and English, and a country language for some part pages. */
   paths: Text;
-  date: string;
+  /** One date for every language, or the date each page's own content last changed. */
+  date: string | ((path: string) => string);
 }
 
-// The front pages and part pages (their copy changes with deploys, so they use the build date), the table
+// The front pages, part pages, Metod and Om sidan with the date their content last changed
+// (src/lib/pageDates.ts), so a deploy that changes nothing on a page does not mark it as changed. Then the table
 // index and one page per table in each language. Table pages change when their data changes.
 // Each entry lists its other-language version, so search engines can offer the right one.
 export function GET() {
   const entries: Entry[] = [
-    { paths: { sv: localePath('sv', '/'), en: localePath('en', '/') }, date: site.updated },
-    // The part pages, Metod and Om sidan. Their copy changes with deploys, like the front page.
-    ...pagePairs.map((paths): Entry => ({ paths, date: site.updated })),
+    { paths: { sv: localePath('sv', '/'), en: localePath('en', '/') }, date: pageDate },
+    ...pagePairs.map((paths): Entry => ({ paths, date: pageDate })),
     { paths: { sv: tablesIndexPath('sv'), en: tablesIndexPath('en') }, date: dataDate() },
     ...tablePages.map((p): Entry => {
       const sv = tablePage(p.chapterId, 'sv');
@@ -39,7 +41,7 @@ export function GET() {
       return langs
         .map(
           (lang) =>
-            `  <url>\n    <loc>${absoluteUrl(paths[lang] as string)}</loc>\n    <lastmod>${date}</lastmod>\n${links}\n  </url>`,
+            `  <url>\n    <loc>${absoluteUrl(paths[lang] as string)}</loc>\n    <lastmod>${typeof date === 'string' ? date : date(paths[lang] as string)}</lastmod>\n${links}\n  </url>`,
         )
         .join('\n');
     })

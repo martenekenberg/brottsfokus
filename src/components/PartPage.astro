@@ -22,9 +22,10 @@ import Kap14 from './chapters/Kap14.astro';
 import Kap15 from './chapters/Kap15.astro';
 import Kap16 from './chapters/Kap16.astro';
 import { chapter } from '../lib/chapters';
-import { part, parts, type PartId } from '../lib/parts';
+import { part, partHeading, parts, type PartId } from '../lib/parts';
 import { partCoverage, partDatasetIds, partMeta, partSourceUrls } from '../lib/partMeta';
 import { site, absoluteUrl } from '../lib/site';
+import { pageDate } from '../lib/pageDates';
 import { IN_LANGUAGE, isLocal, linkLang, localePath, pick, tr, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -51,7 +52,7 @@ const coverage = partCoverage(partId);
 const citations = partSourceUrls(partId, lang);
 const pageUrl = absoluteUrl(path);
 
-// Structured data: where the page sits on the site, and what it is. The visible headline stays the part name.
+// Structured data: where the page sits on the site, and what it is. The breadcrumb uses the short part name, like the menu.
 const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
@@ -63,7 +64,7 @@ const breadcrumbLd = {
 const articleLd = {
   '@type': 'Article',
   '@id': `${pageUrl}#article`,
-  headline: pick(p.title, lang),
+  headline: partHeading(p, lang),
   description: meta.description,
   url: pageUrl,
   inLanguage: IN_LANGUAGE[lang],
@@ -71,7 +72,7 @@ const articleLd = {
   isPartOf: { '@id': `${site.url}#website` },
   author: { '@id': `${site.url}#publisher` },
   publisher: { '@id': `${site.url}#publisher` },
-  dateModified: site.updated,
+  dateModified: pageDate(path),
   image: site.shareImage[linkLang(lang)],
   temporalCoverage: `${coverage.first}/${coverage.last}`,
   spatialCoverage: { '@type': 'Place', name: p.country ? pick(p.country, lang) : tr(lang, 'Sverige', 'Sweden') },
@@ -94,7 +95,7 @@ const articleLd = {
     <ChapterNav current={partId} lang={lang} />
     <PageHead
       kicker={tr(lang, `Del ${p.num} av ${parts.length}`, `Part ${p.num} of ${parts.length}`, { da: `Del ${p.num} af ${parts.length}`, fi: `Osa ${p.num}/${parts.length}`, nb: `Del ${p.num} av ${parts.length}` })}
-      title={pick(p.title, lang)}
+      title={partHeading(p, lang)}
       intro={pick(p.card, lang)}
       toc={toc}
       path={path}

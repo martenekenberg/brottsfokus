@@ -1,6 +1,6 @@
 ---
-// Shared chapter pattern: kicker, headline, intro, legend, chart,
-// "Kort svar" boxes (src/lib/shortAnswers.ts), "Om uppgifterna" panel, "Läs så här" box, source line, a second chart if any (slot "after"), "Läs också" links (src/lib/related.ts), "Nästa" link.
+// Shared chapter pattern: kicker, headline, intro, legend, chart, "Läs så här" box, source line, table link,
+// "Om uppgifterna" panel, "Kort svar" boxes (src/lib/shortAnswers.ts), a second chart if any (slot "after"), "Läs också" links (src/lib/related.ts), "Nästa" link.
 import { chapter, nextLink } from '../lib/chapters';
 import ChapterFacts from './ChapterFacts.astro';
 import ShortAnswer from './ShortAnswer.astro';
@@ -30,8 +30,6 @@ const related = relatedLinks(id, lang);
   <p class="kicker">{c.num ? `${c.num} · ${pick(c.kicker, lang)}` : pick(c.kicker, lang)}</p>
   <h2 id={`${id}-h`}>{title}</h2>
   <div class="intro"><slot name="intro" /></div>
-  {answers.length > 0 && <div class="answers">{answers.map((a) => <ShortAnswer item={a} lang={lang} />)}</div>}
-  <ChapterFacts id={id} lang={lang} />
   {hasControls && <div class="controls"><slot name="controls" /></div>}
   {hasLegend && <div class="legend"><slot name="legend" /></div>}
   <slot />
@@ -45,6 +43,8 @@ const related = relatedLinks(id, lang);
   }
   <p class="source"><slot name="source" /></p>
   {tableHref && <a class="table-link" href={tableHref} hreflang={isLocal(lang) ? 'en' : undefined}>{tr(lang, 'Siffrorna i tabell och som CSV-fil', 'The figures as a table and CSV file', { da: 'Tallene som tabel og CSV-fil (på engelsk)', fi: 'Luvut taulukkona ja CSV-tiedostona (englanniksi)', nb: 'Tallene som tabell og CSV-fil (på engelsk)' })}</a>}
+  <ChapterFacts id={id} lang={lang} />
+  {answers.length > 0 && <div class="answers">{answers.map((a) => <ShortAnswer item={a} lang={lang} />)}</div>}
   <slot name="after" />
   <nav class="related" aria-label={tr(lang, `Läs också, kapitel ${c.num}`, `See also, chapter ${c.num}`, { da: `Læs også, kapitel ${c.num}`, fi: `Lue myös, luku ${c.num}`, nb: `Les også, kapittel ${c.num}` })}>
     <p class="related-title">{tr(lang, 'Läs också', 'See also', { da: 'Læs også (på engelsk)', fi: 'Lue myös (englanniksi)', nb: 'Les også (på engelsk)' })}</p>

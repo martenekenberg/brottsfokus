@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 import { site, absoluteUrl } from '../lib/site';
 import { pageVersions } from '../lib/dataPages';
+import { pageDate } from '../lib/pageDates';
 import { parts, partLangs } from '../lib/parts';
 import { ALL_LANGS, HTML_LANG, IN_LANGUAGE, linkLang, localePath, OG_LOCALE, tr, type Lang } from '../lib/i18n';
 
@@ -18,7 +19,7 @@ interface Props {
   citations?: string[];
   /** Extra structured data for this page, such as a Dataset or BreadcrumbList. */
   jsonLdNodes?: Record<string, unknown>[];
-  /** When the page's content last changed (ISO date). Defaults to the build date. */
+  /** When the page's content last changed (ISO date). Defaults to the date recorded for the page (src/lib/pageDates.ts). */
   updated?: string;
   /** Plain-text copy of this page, announced to tools that look for one. */
   markdownPath?: string;
@@ -32,7 +33,7 @@ const mainCitations = [
   'https://www.scb.se/hitta-statistik/sverige-i-siffror/manniskorna-i-sverige/utlandska-medborgare-i-sverige/',
 ];
 
-const { title, description, lang, path = localePath(linkLang(lang), '/'), citations = mainCitations, jsonLdNodes = [], updated = site.updated, markdownPath } = Astro.props;
+const { title, description, lang, path = localePath(linkLang(lang), '/'), citations = mainCitations, jsonLdNodes = [], updated = pageDate(path), markdownPath } = Astro.props;
 const pageUrl = absoluteUrl(path);
 // The page in every language it exists in (Swedish and English, and a country language for some part pages),
 // and the Swedish version for search engines that choose by default.

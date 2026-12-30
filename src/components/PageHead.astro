@@ -122,8 +122,10 @@ const localNote = isLocal(lang)
     .intro {
       font-size: 19px;
     }
+    /* The chapters share a row where they fit, so the first chart comes sooner. */
     .toc {
-      flex-direction: column;
+      margin-top: 0;
+      gap: 0 20px;
     }
   }
 </style>

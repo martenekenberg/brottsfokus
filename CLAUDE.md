@@ -37,7 +37,8 @@ The `.dc.html` files are design mockups in a canvas format. Open them as plain H
 - Vercel Web Analytics is on (owner's request), via `@vercel/analytics` in `src/layouts/Base.astro`. No cookies and no other tracking unless I ask. If analytics changes, update "Kakor och besöksstatistik" in Om sidan.
 - Error reports go through Formward (formward.eu, hosted in Sweden), via the form in `src/components/ErrorReportForm.astro` on Om sidan. Honeypot field, no captcha, no cookies. If the form service changes, update "Kakor och besöksstatistik" in Om sidan.
 - The owner is anonymous. Never put the owner's name, email address or GitHub account on the site or in its metadata. Keep the repo private and do not link to it.
-- Site name, URL, title, description and last update date live in `src/lib/site.ts`. `updated` is the build date (owner confirmed, November 2026); the main page's masthead, structured data, sitemap entry and Om sidan read it.
+- Site name, URL, title, description and last update date live in `src/lib/site.ts`. `updated` is the build date (owner confirmed, November 2026); the front page's masthead and Om sidan show it.
+- The sitemap and the structured data for the front pages, part pages, Frågor och svar, Metod and Om sidan use the date the page's content last changed (`src/lib/pageDates.json`, written by `npm run pagedates`, December 2026), so a deploy does not mark every page as changed.
 - The table pages and `/data/` use the date their data last changed instead (`src/lib/dataDates.json`, written by `npm run datadates`), so a deploy without data changes does not mark them as changed. The build stops if a data file changed since its date was recorded.
 
 ## First steps
@@ -122,7 +123,7 @@ Visual grammar, used the same way in every chart:
 
 ## Page structure
 
-A front page plus one page per part (owner's decision, 19 November 2026). The parts, their pages in both languages, their one-line card text and their chapters are defined in `src/lib/parts.ts`; chapter numbers ("1.2") follow from that list. Each part also has a search title and description (`meta` in `parts.ts`); `{period}` in them is filled with the years its table pages cover (`src/lib/partMeta.ts`). Part pages carry BreadcrumbList and Article markup, with the part's Datasets and sources as `isBasedOn`.
+A front page plus one page per part (owner's decision, 19 November 2026). The parts, their pages in both languages, their one-line card text and their chapters are defined in `src/lib/parts.ts`; chapter numbers ("1.2") follow from that list. Each part also has a search title and description (`meta` in `parts.ts`); `{period}` in them is filled with the years its table pages cover (`src/lib/partMeta.ts`). The page's h1 is that title without the period (`partHeading`), such as "Brott och ursprung i Danmark"; the menu, cards and breadcrumb keep the short part name (December 2026). Part pages carry BreadcrumbList and Article markup, with the part's Datasets and sources as `isBasedOn`.
 
 | Page | Swedish | English | Contains |
 |---|---|---|---|
@@ -142,17 +143,17 @@ A front page plus one page per part (owner's decision, 19 November 2026). The pa
 2. **Menu** (`src/components/ChapterNav.astro`): thick top rule, thin bottom rule, links to the seven parts, Frågor (Q&A), Metod and Om sidan. One row on desktop, one horizontally scrollable row on mobile with a fade at the right edge while there is more to scroll. The current page is underlined. Sticky at the top while scrolling; on the front page a small site title slides in once the big headline has scrolled away, on other pages it always shows. Touch targets at least 44px.
 3. **Key figures** (front page): three figures in a grid (2,5×, 3,2×, 22 %), each with a one-line explanation and its source.
 4. **Part cards** (front page): part number, part name, one sentence (owner approves the copy) and the part's chapters as links. The sentence leads with the gap, like the chapter headlines, and is also the part page's intro. Where it names a year or period, a chapter check stops the build when the data moves on (3.1, 2.2). Card copy approved by the owner, 20 November 2026.
-5. **Chapters**, one component each in `src/components/chapters/`, each with the same pattern:
+5. **Chapters**, one component each in `src/components/chapters/`, each with the same pattern (the first chart comes right after the intro, December 2026):
    - kicker (`1.1 · Misstänkta över tid`)
    - factual headline (h2)
    - short intro
-   - "Kort svar" boxes, if any (`src/components/ShortAnswer.astro`, slot `answers`): a search question, an answer with numbers computed from the data, one caveat and the source. Owner-approved questions, November 2026. Defined once in `src/lib/shortAnswers.ts` and shown both in the chapter and on Frågor och svar. "Invandrare" may be used in questions and once in the answer, meaning utrikesfödda only (defined on Metod); never for citizenship, "utländsk bakgrund" or people born in Sweden (write "barn till invandrare"). Headlines may say "barn till två invandrare" for inrikesfödda med två utrikesfödda föräldrar (defined on Metod). "Nästan dubbelt" covers ratios from 1.75 up to 2 (2.1 headline, owner approved November 2026)
-   - "Om uppgifterna" panel: each study, the years its figures cover and when it was published (`src/lib/chapterFacts.ts`, years from the data where the data holds them), so the period is never confused with the site's update date
    - legend (when the chart has more than one series)
    - chart
    - "Läs så här" box with caveats: the required caveats in a few short sentences. Technical notes (rounding, computed years, footnote mismatches) go in the table page's "Läs så här" (owner's decision, November 2026)
    - source line
    - link to its table page
+   - "Om uppgifterna" panel: each study, the years its figures cover and when it was published (`src/lib/chapterFacts.ts`, years from the data where the data holds them), so the period is never confused with the site's update date
+   - "Kort svar" boxes, if any (`src/components/ShortAnswer.astro`, slot `answers`): a search question, an answer with numbers computed from the data, one caveat and the source. Owner-approved questions, November 2026. Defined once in `src/lib/shortAnswers.ts` and shown both in the chapter and on Frågor och svar. "Invandrare" may be used in questions and once in the answer, meaning utrikesfödda only (defined on Metod); never for citizenship, "utländsk bakgrund" or people born in Sweden (write "barn till invandrare"). Headlines may say "barn till två invandrare" for inrikesfödda med två utrikesfödda föräldrar (defined on Metod). "Nästan dubbelt" covers ratios from 1.75 up to 2 (2.1 headline, owner approved November 2026)
    - second charts, if any (`src/components/SubChart.astro`)
    - "Läs också": related chapters with a short note on how they relate, and the Metod terms the chapter relies on (`src/lib/related.ts`; the chapter "Nästa" points to is left out). Every Metod term has an anchor `begrepp-<id>`; `tests/related.test.ts` checks the links
    - "Nästa: …" link to the next chapter, or at the end of a part to the next part
@@ -274,6 +275,7 @@ A "Källor" list with all links goes in the Metod section.
 - No em dashes in site copy, in any language. Use commas, colons or full stops.
 - Don't add new data sources, chapters or claims without asking me first.
 - Keep the build passing and commit in small steps with clear messages.
+- After changing copy, charts or data, run `npm run pagedates` last (it builds the site) and commit `src/lib/pageDates.json`.
 - After changing a file in `data/`, run `npm run datadates` and `npm run sifferkontroll`, and commit the results.
 - When a published number is corrected, add a dated entry under "Rättelser" in Om sidan (`src/components/About.astro`), in both languages.
 - The share images (`public/og.png`, `public/og-en.png`) are drawn by `scripts/og-image.cjs`. Redraw them when the site description changes.
