@@ -63,7 +63,7 @@ const dkSpec = beforeAfterSpec(
     bars: ADJ_ORDER.map((a) => ({ label: ADJ_LABEL[a][lang], value: e.dk('man', g, a), after: a !== 'ingen' })),
   })),
   L('Alla män = 1', 'All men = 1'),
-  L(`Lagförda män i Danmark ${e.dkYear}, gånger genomsnittet för alla män.`, `Convicted men in Denmark ${e.dkYear}, times the average for all men.`),
+  L(`Lagförda män i Danmark ${e.dkSocialYear}, gånger genomsnittet för alla män.`, `Convicted men in Denmark ${e.dkSocialYear}, times the average for all men.`),
 );
 const incomeSpec = beforeAfterSpec(
   lang,
@@ -90,10 +90,11 @@ const src = {
   bra2005: link(SOURCES.bra2005.url, L('Brå rapport 2005:17', 'Brå report 2005:17')),
   backman: link(SOURCES.backman2021.url, L('Bäckman m.fl. 2021', 'Bäckman et al. 2021')),
   dst: link(SOURCES.dstIndv2025.url, 'Danmarks Statistik, Indvandrere i Danmark 2025'),
+  dst2026: link(SOURCES.dstIndv2026.url, 'Danmarks Statistik, Indvandrere i Danmark 2026'),
   ssb: link(SOURCES.ssbSiktede.url, 'SSB, Siktelser og siktede personer etter innvandringsbakgrunn'),
   fi: link(SOURCES.tk13zk.url, L('Statistikcentralen, StatFin, tabell 13zk', 'Statistics Finland, StatFin, table 13zk')),
 };
-const citations = [SOURCES.bra2021, SOURCES.bra2005, SOURCES.backman2021, SOURCES.dstIndv2025, SOURCES.ssbSiktede, SOURCES.tk13zk].map((s) => s.url);
+const citations = [SOURCES.bra2021, SOURCES.bra2005, SOURCES.backman2021, SOURCES.dstIndv2026, SOURCES.dstIndv2025, SOURCES.ssbSiktede, SOURCES.tk13zk].map((s) => s.url);
 const toc = [
   { href: '#oversikt', label: L('Översikt', 'Overview') },
   { href: '#fodelseomrade', label: L('Fyra faktorer på en gång', 'Four factors at once') },
@@ -190,6 +191,7 @@ const jsonLd = [
             `${src.bra2021}${L(', tabellbilaga 1', ', table appendix 1')}`,
             `${src.bra2005}${L(', tabell 7 och 10', ', tables 7 and 10')}`,
             `${src.backman}${L(', tabell 1 och 2', ', tables 1 and 2')}`,
+            `${src.dst2026}${L(', tabell 6.5', ', table 6.5')}`,
             `${src.dst}${L(', tabell 6.5 och 6.7', ', tables 6.5 and 6.7')}`,
             `${src.ssb}${L(', tabell 3', ', table 3')}`,
             `${src.fi}`,
@@ -238,8 +240,8 @@ const jsonLd = [
       >
         <p slot="intro">
           {L(
-            `Unga misstänks och lagförs oftare än äldre, men barn misstänks sällan. Därför beror effekten på hur gammal gruppen är. Barn till invandrare i Norge är i genomsnitt mycket unga, vilket drar ner deras tal när alla åldrar räknas. I Danmark, där bara personer 15–79 år räknas, blev det tvärtom: för män som är barn till invandrare från icke-västliga länder sjönk talet från ${n1(e.dk('man', 'eftk_ikkevest', 'ingen'))} till ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} gånger genomsnittet med hänsyn till ålder. I Finland misstänktes män 18–29 år med utländsk bakgrund födda i landet ${n1(e.fiYoung.min)} till ${n1(e.fiYoung.max)} gånger så ofta som jämnåriga med finländsk bakgrund.`,
-            `Young people are suspected and convicted more often than older people, but children are rarely suspected. The effect therefore depends on how old the group is. Children of immigrants in Norway are on average very young, which pulls their rate down when all ages are counted. In Denmark, where only people aged 15–79 are counted, it was the other way round: for men who are descendants of immigrants from non-Western countries, the figure fell from ${n1(e.dk('man', 'eftk_ikkevest', 'ingen'))} to ${n1(e.dk('man', 'eftk_ikkevest', 'alder'))} times the average taking age into account. In Finland, men aged 18–29 with a foreign background born in the country were suspected ${n1(e.fiYoung.min)} to ${n1(e.fiYoung.max)} times as often as men of the same age with a Finnish background.`,
+            `Unga misstänks och lagförs oftare än äldre, men barn misstänks sällan. Därför beror effekten på hur gammal gruppen är. Barn till invandrare i Norge är i genomsnitt mycket unga, vilket drar ner deras tal när alla åldrar räknas. I Danmark, där bara personer 15–79 år räknas, blev det tvärtom: för män som är barn till invandrare från icke-västliga länder sjönk talet för ${e.dkYear} från ${n1(e.dkAge('man', 'eftk_ikkevest', 'ingen'))} till ${n1(e.dkAge('man', 'eftk_ikkevest', 'alder'))} gånger genomsnittet med hänsyn till ålder. I Finland misstänktes män 18–29 år med utländsk bakgrund födda i landet ${n1(e.fiYoung.min)} till ${n1(e.fiYoung.max)} gånger så ofta som jämnåriga med finländsk bakgrund.`,
+            `Young people are suspected and convicted more often than older people, but children are rarely suspected. The effect therefore depends on how old the group is. Children of immigrants in Norway are on average very young, which pulls their rate down when all ages are counted. In Denmark, where only people aged 15–79 are counted, it was the other way round: for men who are descendants of immigrants from non-Western countries, the figure for ${e.dkYear} fell from ${n1(e.dkAge('man', 'eftk_ikkevest', 'ingen'))} to ${n1(e.dkAge('man', 'eftk_ikkevest', 'alder'))} times the average taking age into account. In Finland, men aged 18–29 with a foreign background born in the country were suspected ${n1(e.fiYoung.min)} to ${n1(e.fiYoung.max)} times as often as men of the same age with a Finnish background.`,
           )}
         </p>
         <Legend items={key(L('Alla åldrar, båda könen', 'All ages, both sexes'), L('Bara män 15–24 år', 'Only men aged 15–24'), 'bar', L('Övriga befolkningen = 1', 'Rest of the population = 1'))} />
@@ -251,7 +253,7 @@ const jsonLd = [
           )}
         </Fragment>
         <Fragment slot="source">
-          {L('Källor: ', 'Sources: ')}<Fragment set:html={`${src.ssb}${L(', tabell 3; ', ', table 3; ')}${src.dst}${L(', tabell 6.5; ', ', table 6.5; ')}${src.fi}`} />.
+          {L('Källor: ', 'Sources: ')}<Fragment set:html={`${src.ssb}${L(', tabell 3; ', ', table 3; ')}${src.dst2026}${L(', tabell 6.5; ', ', table 6.5; ')}${src.fi}`} />.
         </Fragment>
       </ExplainSection>
 
@@ -261,8 +263,8 @@ const jsonLd = [
         kicker={L('Danmark · Arbete, utbildning och inkomst', 'Denmark · Work, education and income')}
         chapters={['kap12']}
         title={L(
-          `Män som är barn till invandrare från icke-västliga länder lagfördes minst dubbelt så ofta som genomsnittet i Danmark ${e.dkYear}, med varje justering`,
-          `Men who are descendants of immigrants from non-Western countries were convicted at least twice as often as average in Denmark in ${e.dkYear}, with every adjustment`,
+          `Män som är barn till invandrare från icke-västliga länder lagfördes minst dubbelt så ofta som genomsnittet i Danmark ${e.dkSocialYear}, med varje justering`,
+          `Men who are descendants of immigrants from non-Western countries were convicted at least twice as often as average in Denmark in ${e.dkSocialYear}, with every adjustment`,
         )}
       >
         <p slot="intro">
@@ -275,8 +277,8 @@ const jsonLd = [
         <BarChart spec={dkSpec} />
         <Fragment slot="note">
           {L(
-            `Danmarks Statistiks index delat med 100. Alla lagföringar räknas, även trafikbrott. Alla faktorer räknas inte in samtidigt, så diagrammet visar inte vad som skulle återstå om de gjorde det. Kvinnor finns i kapitel ${chapter('kap12').num}.`,
-            `Danmarks Statistik’s index divided by 100. All convictions are counted, including traffic offences. The factors are not all taken into account at the same time, so the chart does not show what would remain if they were. Women are in chapter ${chapter('kap12').num}.`,
+            `Danmarks Statistiks index för ${e.dkSocialYear} delat med 100. Den senaste rapporten, för ${e.dkYear}, justerar bara för ålder. Alla lagföringar räknas, även trafikbrott. Alla faktorer räknas inte in samtidigt, så diagrammet visar inte vad som skulle återstå om de gjorde det. Kvinnor finns i kapitel ${chapter('kap12').num}.`,
+            `Danmarks Statistik’s index for ${e.dkSocialYear} divided by 100. The latest report, for ${e.dkYear}, adjusts for age only. All convictions are counted, including traffic offences. The factors are not all taken into account at the same time, so the chart does not show what would remain if they were. Women are in chapter ${chapter('kap12').num}.`,
           )}
         </Fragment>
         <Fragment slot="source">{L('Källa: ', 'Source: ')}<Fragment set:html={`${src.dst}${L(', tabell 6.5 och 6.7', ', tables 6.5 and 6.7')}`} />.</Fragment>

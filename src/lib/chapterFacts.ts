@@ -156,13 +156,19 @@ export function chapterFacts(id: string, lang: Lang): ChapterFacts {
       };
     }
     case 'kap12': {
-      const { year } = buildKap12(loadDkIndex());
+      const { year, socialYear } = buildKap12(loadDkIndex());
       return {
         studies: [
           {
+            study: L('Danmarks Statistik, Indvandrere i Danmark 2026', 'Danmarks Statistik, Indvandrere i Danmark 2026', { da: 'Danmarks Statistik, Indvandrere i Danmark 2026' }),
+            href: SOURCES.dstIndv2026.url,
+            covers: L(`Lagförda ${year}, utan justering och justerat för ålder`, `Convicted in ${year}, unadjusted and adjusted for age`, { da: `Dømte i ${year}, ikke justeret og justeret for alder` }),
+            published: '2026',
+          },
+          {
             study: L('Danmarks Statistik, Indvandrere i Danmark 2025', 'Danmarks Statistik, Indvandrere i Danmark 2025', { da: 'Danmarks Statistik, Indvandrere i Danmark 2025' }),
             href: SOURCES.dstIndv2025.url,
-            covers: L(`Lagförda ${year}`, `Convicted in ${year}`, { da: `Dømte i ${year}` }),
+            covers: L(`Lagförda ${socialYear}, även justerat för arbete, utbildning och inkomst`, `Convicted in ${socialYear}, also adjusted for work, education and income`, { da: `Dømte i ${socialYear}, også justeret for beskæftigelse, uddannelse og indkomst` }),
             published: '2025',
           },
         ],

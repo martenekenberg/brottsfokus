@@ -4,10 +4,11 @@
 // Item 10 of the SEO plan, November 2026.
 import type { BaseLang as Lang } from './i18n';
 import { DK_CSV, DK_OFFENCE_CSV, DK_ORDER, DK_STYLE, OFFENCE_NAME } from './chapters/kap11';
-import { kap12DictionaryColumns } from './chapters/kap12';
+import { buildKap12, kap12DictionaryColumns } from './chapters/kap12';
 import { FI_CSV, FI_LABEL, FI_SEX_CSV, FI_TABLE } from './chapters/kap13';
 import { AGE_GROUPS } from './chapters/kap14';
 import { NO_COLUMNS, NO_CSV_LEAD } from './chapters/kap15';
+import { loadDkIndex } from './data';
 import type { FiOrigin, FiSex } from './data';
 import type { DkOffence } from './data';
 
@@ -184,13 +185,13 @@ const DICTIONARY: Record<string, Column[]> = {
       }, COUNT),
     ),
   ],
-  // 5.2 Kriminalitetsindex (Danmarks Statistik, Indvandrere i Danmark 2025, tables 6.5, 6.7 and 6.9)
+  // 5.2 Kriminalitetsindex (Danmarks Statistik, Indvandrere i Danmark 2026 and 2025)
   kap12: [
     col('grupp', 'group', 'string', {
       sv: 'Grupp efter ursprung, enligt Danmarks Statistik: barn till invandrare (efterkommere) och invandrare från icke-västliga och västliga länder, och dansk ursprung.',
       en: 'Group by origin, according to Danmarks Statistik: descendants and immigrants from non-Western and Western countries, and Danish origin.',
     }),
-    ...kap12DictionaryColumns().map((c) => col(c.name.sv, c.name.en, 'integer', c.description, { sv: 'index (genomsnitt = 100)', en: 'index (average = 100)' })),
+    ...kap12DictionaryColumns(buildKap12(loadDkIndex())).map((c) => col(c.name.sv, c.name.en, 'integer', c.description, { sv: 'index (genomsnitt = 100)', en: 'index (average = 100)' })),
   ],
   // 6.1 Misstänkta i Finland (Statistics Finland, StatFin 13zk)
   kap13: [

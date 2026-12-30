@@ -48,6 +48,10 @@ export const SOURCES = {
     label: 'Danmarks Statistik, Statistikbanken, tabell FOLK1E: Befolkningen den 1. i kvartalet efter herkomst og alder',
     url: 'https://www.statistikbanken.dk/FOLK1E',
   },
+  dstIndv2026: {
+    label: 'Danmarks Statistik, Indvandrere i Danmark 2026',
+    url: 'https://www.dst.dk/da/Statistik/udgivelser/VisPub?cid=56719',
+  },
   dstIndv2025: {
     label: 'Danmarks Statistik, Indvandrere i Danmark 2025',
     url: 'https://www.dst.dk/da/Statistik/udgivelser/VisPub?cid=54707',

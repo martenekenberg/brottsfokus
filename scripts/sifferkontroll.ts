@@ -34,6 +34,7 @@ import { buildKap13, FI_CHART, fiLabel, fiPersons, fiRatio } from '../src/lib/ch
 import { AGE_GROUPS, AGES, ageLabel, ageRatio, ageYear, shown } from '../src/lib/chapters/kap14';
 import { buildNo, countryLabel, NO_CATEGORY_LABEL, NO_REGION_LABEL } from '../src/lib/chapters/kap15';
 import { ADJ_LABEL, buildKap12, groupLabel as dk12GroupLabel } from '../src/lib/chapters/kap12';
+import { SOURCES } from '../src/lib/sources';
 import { tablePageContent as tablePageContentIn } from '../src/lib/tablePageContent';
 import { tablePage as tablePageIn, tablePages } from '../src/lib/dataPages';
 import { formatCell as formatCellIn } from '../src/lib/tables';
@@ -341,17 +342,20 @@ const kap5 = buildKap5(bra2005);
 // ---------- Chapter 5.2 (Denmark, crime index) ----------
 {
   const K = '5.2 Kriminalitetsindex, Danmark';
-  const URL = 'https://www.dst.dk/da/Statistik/udgivelser/VisPub?cid=54707';
   const k12 = buildKap12(loadDkIndex());
-  for (const r of k12.rows.filter((x) => x.offence === 'alle' && x.table !== '6.9')) {
-    // The age-adjusted value is in both 6.5 and 6.7; list it once, from 6.5.
-    if (r.table === '6.7' && r.adjustment === 'alder') continue;
-    const where = r.sex === 'man' ? 'Diagram, män' : 'Andra diagrammet, kvinnor';
-    add(K, where, `${dk12GroupLabel(r.group, 'sv')}, ${ADJ_LABEL[r.adjustment].sv.toLowerCase()}, ${r.year}`, r.index === null ? 'saknas' : formatNumber(r.index), `Indvandrere i Danmark 2025, tabell ${r.table}, s. ${r.page}`, STATED, URL);
+  const report = (year: number) =>
+    year === k12.year
+      ? { name: 'Indvandrere i Danmark 2026', url: SOURCES.dstIndv2026.url }
+      : { name: 'Indvandrere i Danmark 2025', url: SOURCES.dstIndv2025.url };
+  for (const r of k12.rows.filter((x) => x.offence === 'alle')) {
+    // The age-adjusted value is printed in several tables of each report; list it once, from 6.5.
+    if (r.table !== '6.5' && r.adjustment === 'alder') continue;
+    const where = `Diagram, ${r.sex === 'man' ? 'män' : 'kvinnor'} ${r.year}`;
+    add(K, where, `${dk12GroupLabel(r.group, 'sv')}, ${ADJ_LABEL[r.adjustment].sv.toLowerCase()}, ${r.year}`, r.index === null ? 'saknas' : formatNumber(r.index), `${report(r.year).name}, tabell ${r.table}, s. ${r.page}`, STATED, report(r.year).url);
   }
   for (const s of ['man', 'kvinnor'] as const) {
-    const r = k12.rows.find((x) => x.sex === s && x.group === 'eftk_ikkevest' && x.adjustment === 'alder' && x.offence === 'straffelov')!;
-    add(K, 'Läs så här', `Barn till invandrare, icke-västliga, ${s === 'man' ? 'män' : 'kvinnor'}, strafflagen, ålder`, formatNumber(r.index!), `Indvandrere i Danmark 2025, tabell 6.9, s. ${r.page}`, STATED, URL);
+    const r = k12.rows.find((x) => x.year === k12.year && x.sex === s && x.group === 'eftk_ikkevest' && x.adjustment === 'alder' && x.offence === 'straffelov')!;
+    add(K, 'Läs så här', `Barn till invandrare, icke-västliga, ${s === 'man' ? 'män' : 'kvinnor'}, strafflagen, ålder, ${r.year}`, formatNumber(r.index!), `${report(r.year).name}, tabell ${r.table}, s. ${r.page}`, STATED, report(r.year).url);
   }
 }
 

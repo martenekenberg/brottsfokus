@@ -41,15 +41,15 @@
   },
   "/danmark/": {
     "date": "2026-12-30",
-    "sha256": "8f7dd522174a2c9536b6a2e7d955ff887e52557a5e7abdd39d50ba7f4162cb89"
+    "sha256": "9d576dd035aa4011ca868cef463764ae104be9489dc384cc77e2938b257697f5"
   },
   "/en/denmark/": {
     "date": "2026-12-30",
-    "sha256": "d09124c36aedd6028fb43ca39aeee1779c043d83c6ea9fddde4441ab00d98b7e"
+    "sha256": "7515dad6fc06b3a6ee0ce518b64d2c1e0b3fac14bbed8dbe2c3ddf0d03cfaeee"
   },
   "/da/danmark/": {
     "date": "2026-12-30",
-    "sha256": "f51391a5570ff2db800bf585c13a7e1ad07ac173d4d47e635ceb4a66eb62281a"
+    "sha256": "38c4b2929f5cd961202ef49640c338b7dd1ba43561468db3641f426e34376e4e"
   },
   "/finland/": {
     "date": "2026-12-30",
@@ -84,12 +84,12 @@
     "sha256": "4bcf40ba03096288e02356461ad37427ddb4b090b008a7c4f5a0602bc397b49a"
   },
   "/metod/": {
-    "date": "2026-11-26",
-    "sha256": "cca9bc8c6d6f18f3af0b25c83be10be778061ee493d00e2f1e4ad5fbfda7bdf9"
+    "date": "2026-12-30",
+    "sha256": "e469f956e15a776b33310454212e560f1faf6c9adff6290ad57a5bfbe0578a2e"
   },
   "/en/method/": {
-    "date": "2026-11-26",
-    "sha256": "8cac0f6198e44cf498b640402f30ada3ffb06343ec9ca6f45f892260d8947d6f"
+    "date": "2026-12-30",
+    "sha256": "222ae6c15c1f1215b093cdaed9efcc23a30b13634f2a8ec1dfa1e362a3717807"
   },
   "/om/": {
     "date": "2026-11-26",
@@ -101,10 +101,10 @@
   },
   "/vad-forklarar-skillnaderna/": {
     "date": "2026-12-30",
-    "sha256": "f18c5d63e63a8b6d26d5dfb851a942d3d1b29972447ad11a0b545f7306b4620f"
+    "sha256": "9c6795de5c2c1b8e9139a0d10eb536d6f86cefe22af284e903488186d45747d8"
   },
   "/en/what-explains-the-differences/": {
     "date": "2026-12-30",
-    "sha256": "40c025974e4fc21b9ebbb05b00ace21d714dc36c33cdb80d64c6bea543ead429"
+    "sha256": "fc56e8007c91e51337df82dcebd316ae676e70cef3414d5027186d009e28f7ba"
   }
 }

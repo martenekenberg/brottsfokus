@@ -575,7 +575,10 @@ export type DkIndexOffence = (typeof DK_INDEX_OFFENCES)[number];
 
 export interface DkIndexRow {
   year: number;
-  /** Table in Indvandrere i Danmark 2025: 6.5, 6.7 or 6.9. */
+  /**
+   * Table in that year's report. 2024 (Indvandrere i Danmark 2025): 6.5, 6.7 (age and one more factor) or 6.9 (offences).
+   * 2025 (Indvandrere i Danmark 2026): 6.5 or 6.7 (offences); that report has no table on other factors than age.
+   */
   table: '6.5' | '6.7' | '6.9';
   sex: 'man' | 'kvinnor';
   adjustment: DkAdjustment;
@@ -598,12 +601,12 @@ export function loadDkIndex(): DkIndexRow[] {
     index: num(r.index),
     page: required(r.page, `${file} page`),
   }));
-  unique(rows, (r) => `${r.table}/${r.sex}/${r.adjustment}/${r.offence}/${r.group}`, file);
-  // The age-adjusted index for all decisions is printed in all three tables. Stop the build if a copy differs,
+  unique(rows, (r) => `${r.year}/${r.table}/${r.sex}/${r.adjustment}/${r.offence}/${r.group}`, file);
+  // The age-adjusted index for all decisions is printed in every table of the same report. Stop the build if a copy differs,
   // which would mean a value was misread from the PDF.
   for (const r of rows.filter((x) => x.adjustment === 'alder' && x.offence === 'alle')) {
-    const other = rows.filter((x) => x.adjustment === 'alder' && x.offence === 'alle' && x.sex === r.sex && x.group === r.group);
-    if (other.some((x) => x.index !== r.index)) throw new Error(`${file}: tables disagree on the age-adjusted index for ${r.sex}, ${r.group}`);
+    const other = rows.filter((x) => x.adjustment === 'alder' && x.offence === 'alle' && x.year === r.year && x.sex === r.sex && x.group === r.group);
+    if (other.some((x) => x.index !== r.index)) throw new Error(`${file}: tables disagree on the age-adjusted index for ${r.year}, ${r.sex}, ${r.group}`);
   }
   return rows;
 }
